@@ -8,6 +8,7 @@ BUILD_DIR      = $(BUILD_ROOT)$(TARGET)/
 CC_FILES       = analog_oscillator.cc \
 		digital_oscillator.cc \
 		macro_oscillator.cc \
+		new_oscillators.cc \
 		braids_test.cc \
 		quantizer.cc \
 		resources.cc \

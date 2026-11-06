@@ -37,6 +37,8 @@
 #include "braids/digital_oscillator.h"
 #include "braids/resources.h"
 #include "braids/settings.h"
+#include "braids/new_oscillators.h"
+#include "braids/vintage_2xm.h"
 
 namespace braids {
   
@@ -48,10 +50,17 @@ class MacroOscillator {
   ~MacroOscillator() { }
   
   inline void Init() {
+    shape_ = MACRO_OSC_SHAPE_CSAW;
+    pitch_ = 0;
+    parameter_[0] = 0;
+    parameter_[1] = 0;
     analog_oscillator_[0].Init();
     analog_oscillator_[1].Init();
     analog_oscillator_[2].Init();
     digital_oscillator_.Init();
+    inhr_.Init();
+    fmbs_.Init();
+    vintage_2xm_.Init();
     lp_state_ = 0;
     previous_parameter_[0] = 0;
     previous_parameter_[1] = 0;
@@ -59,7 +68,11 @@ class MacroOscillator {
   
   inline void set_shape(MacroOscillatorShape shape) {
     if (shape != shape_) {
-      Strike();
+      digital_oscillator_.Strike();
+      if (shape == MACRO_OSC_SHAPE_INHR) inhr_.Trigger();
+      if (shape == MACRO_OSC_SHAPE_FMBS) fmbs_.Trigger();
+      if (shape == MACRO_OSC_SHAPE_2XM) vintage_2xm_.Init();
+      if (shape == MACRO_OSC_SHAPE_PLK2) digital_oscillator_.InitPlk2();
     }
     shape_ = shape;
   }
@@ -70,6 +83,10 @@ class MacroOscillator {
 
   inline int16_t pitch() const { return pitch_; }
 
+#ifdef BRAIDS_PROFILE_07B5
+  inline MacroOscillatorShape shape() const { return shape_; }
+#endif
+
   inline void set_parameters(
       int16_t parameter_1,
       int16_t parameter_2) {
@@ -79,6 +96,8 @@ class MacroOscillator {
   
   inline void Strike() {
     digital_oscillator_.Strike();
+    if (shape_ == MACRO_OSC_SHAPE_INHR) inhr_.Trigger();
+    if (shape_ == MACRO_OSC_SHAPE_FMBS) fmbs_.Trigger();
   }
   
   void Render(const uint8_t* sync_buffer, int16_t* buffer, size_t size);
@@ -92,6 +111,10 @@ class MacroOscillator {
   void RenderSineTriangle(const uint8_t*, int16_t*, size_t);
   void RenderBuzz(const uint8_t*, int16_t*, size_t);
   void RenderDigital(const uint8_t*, int16_t*, size_t);
+  void RenderInhr(const uint8_t*, int16_t*, size_t);
+  void RenderFmbs(const uint8_t*, int16_t*, size_t);
+  void Render2xm(const uint8_t*, int16_t*, size_t);
+  void RenderPlk2(const uint8_t*, int16_t*, size_t);
   void RenderSawComb(const uint8_t*, int16_t*, size_t);
   void RenderTriple(const uint8_t*, int16_t*, size_t);
   void ConfigureTriple(AnalogOscillatorShape shape);
@@ -105,9 +128,12 @@ class MacroOscillator {
   
   AnalogOscillator analog_oscillator_[3];
   DigitalOscillator digital_oscillator_;
+  InhrDsp inhr_;
+  FmbsDsp fmbs_;
+  Vintage2xmDsp vintage_2xm_;
   
   MacroOscillatorShape shape_;
-  static RenderFn fn_table_[];
+  static RenderFn const fn_table_[];
   
   DISALLOW_COPY_AND_ASSIGN(MacroOscillator);
 };

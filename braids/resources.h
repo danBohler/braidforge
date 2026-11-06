@@ -50,7 +50,7 @@ extern const int16_t* lookup_table_signed_table[];
 
 extern const uint32_t* lookup_table_hr_table[];
 
-extern const int16_t* waveform_table[];
+extern const int16_t* const waveform_table[];
 
 extern const int16_t* waveshaper_table[];
 

@@ -80,7 +80,19 @@ void Display::Refresh() {
 }
 
 void Display::Print(const char* s) {
+#ifdef APPLICATION
+  // SysTick scans these bytes while the main thread updates them. Publish all
+  // four glyphs together so the OLED bridge cannot sample a partially copied
+  // name or menu label. Preserve the caller's interrupt mask.
+  const uint32_t primask = __get_PRIMASK();
+  __disable_irq();
+  __asm__ volatile ("" ::: "memory");
+#endif
   strncpy(buffer_, s, kDisplayWidth);
+#ifdef APPLICATION
+  __asm__ volatile ("" ::: "memory");
+  if ((primask & 1) == 0) __enable_irq();
+#endif
 }
 
 void Display::Shift14SegmentsWord(uint16_t data) {

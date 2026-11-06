@@ -33,6 +33,7 @@
 
 #include "braids/excitation.h"
 #include "braids/svf.h"
+#include "braids/plk2_dsp.h"
 
 #include <cstring>
 
@@ -106,6 +107,7 @@ struct ResoSquareState {
   uint32_t square_modulator_phase;
   int32_t integrator;
   bool polarity;
+  int16_t zdrv_previous_output;
 };
 
 struct VowelSynthesizerState {
@@ -221,6 +223,7 @@ union DigitalOscillatorState {
   VowelSynthesizerState vow;
   SawSwarmState saw;
   PluckState plk[4];
+  Plk2VoiceState plk2[4];
   FeedbackFmState ffm;
   ParticleNoiseState pno;
   PhysicalModellingState phy;
@@ -280,10 +283,21 @@ class DigitalOscillator {
   inline uint32_t phase_increment() const {
     return phase_increment_;
   }
+
+  // Shared pitch conversion for appended engines; does not alter oscillator state.
+  inline uint32_t phase_increment_for_pitch(int16_t pitch) {
+    return ComputePhaseIncrement(pitch);
+  }
   
   inline void Strike() {
     strike_ = true;
   }
+
+  // PLK2 shares the original four pluck-state slots and 4 x 1025 delay
+  // lines. The separate union member leaves the PLUK layout untouched.
+  void InitPlk2();
+  void RenderPlk2(uint32_t increment, uint16_t damp, uint16_t decay,
+                  int16_t* buffer, size_t size);
 
   void Render(const uint8_t* sync, int16_t* buffer, size_t size);
   
@@ -355,6 +369,7 @@ class DigitalOscillator {
   DigitalOscillatorShape shape_;
   DigitalOscillatorShape previous_shape_;
   DigitalOscillatorState state_;
+  Plk2Dsp plk2_;
   
   Excitation pulse_[4];
   Svf svf_[3];
@@ -373,7 +388,7 @@ class DigitalOscillator {
     } fluted;
   } delay_lines_;
   
-  static RenderFn fn_table_[];
+  static RenderFn const fn_table_[];
   
   DISALLOW_COPY_AND_ASSIGN(DigitalOscillator);
 };

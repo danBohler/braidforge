@@ -46,6 +46,9 @@ TOOLCHAIN_PATH ?= /usr/local/arm-4.8.3/
 
 include stmlib/makefile.inc
 
+# Relink when the application memory boundary changes.
+$(TARGET_ELF): $(LINKER_SCRIPT)
+
 # Rule for building the firmware update file
 wav:  $(TARGET_BIN)
 	python stm_audio_bootloader/qpsk/encoder.py \

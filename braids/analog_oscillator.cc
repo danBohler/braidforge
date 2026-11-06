@@ -587,7 +587,7 @@ void AnalogOscillator::RenderBuzz(
 }
 
 /* static */
-AnalogOscillator::RenderFn AnalogOscillator::fn_table_[] = {
+AnalogOscillator::RenderFn const AnalogOscillator::fn_table_[] = {
   &AnalogOscillator::RenderSaw,
   &AnalogOscillator::RenderVariableSaw,
   &AnalogOscillator::RenderCSaw,

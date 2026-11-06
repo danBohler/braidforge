@@ -91,10 +91,40 @@ uint32_t DigitalOscillator::ComputeDelay(int16_t midi_pitch) {
   return delay;
 }
 
+void DigitalOscillator::InitPlk2() {
+  // PLK2 reuses the same union storage as PLUK. Force the next original
+  // digital shape to run its normal Init() even if it has the same ID as
+  // before PLK2 was selected.
+  previous_shape_ = OSC_SHAPE_QUESTION_MARK_LAST;
+  plk2_.Init(state_.plk2, delay_lines_.ks, Random::GetWord());
+}
+
+void DigitalOscillator::RenderPlk2(
+    uint32_t increment, uint16_t damp, uint16_t decay,
+    int16_t* buffer, size_t size) {
+  // The string kernel emits two 96 kHz samples per 48 kHz internal step.
+  const uint32_t internal_increment = increment > 0x7fffffffUL
+      ? 0xffffffffUL : increment << 1;
+  plk2_.SetPitchIncrement(internal_increment);
+  plk2_.SetControls(damp, decay);
+  if (strike_) {
+    plk2_.Trigger();
+    strike_ = false;
+  }
+  if (!plk2_.Render(buffer, size)) {
+    memset(buffer, 0, size * sizeof(*buffer));
+  }
+}
+
 void DigitalOscillator::Render(
     const uint8_t* sync,
     int16_t* buffer,
     size_t size) {
+
+  if (shape_ > OSC_SHAPE_QUESTION_MARK_LAST) {
+    memset(buffer, 0, size * sizeof(*buffer));
+    return;
+  }
 
   // Quantize parameter for FM.
   if (shape_ >= OSC_SHAPE_FM &&
@@ -107,6 +137,10 @@ void DigitalOscillator::Render(
   }    
   
   RenderFn fn = fn_table_[shape_];
+  if (fn == 0) {
+    memset(buffer, 0, size * sizeof(*buffer));
+    return;
+  }
   
   if (shape_ != previous_shape_) {
     Init();
@@ -329,15 +363,18 @@ void DigitalOscillator::RenderDigitalFilter(
     const uint8_t* sync,
     int16_t* buffer,
     size_t size) {
-  int16_t shifted_pitch = pitch_ + ((parameter_[0] - 2048) >> 1);
+  const uint8_t filter_type = shape_ - OSC_SHAPE_DIGITAL_FILTER_LP;
+  // ID 18 is ZDRV: keep the original phase-distortion kernel, but give its
+  // spectral peak a bipolar sweep around V/OCT instead of the old offset.
+  int32_t shifted_pitch = filter_type == 1
+      ? pitch_ + ((parameter_[0] - 16384) >> 2)
+      : pitch_ + ((parameter_[0] - 2048) >> 1);
   if (shifted_pitch > 16383) {
     shifted_pitch = 16383;
   }
   uint32_t modulator_phase = state_.res.modulator_phase;
   uint32_t square_modulator_phase = state_.res.square_modulator_phase;
   int32_t square_integrator = state_.res.integrator;
-  
-  uint8_t filter_type = shape_ - OSC_SHAPE_DIGITAL_FILTER_LP;
   
   uint32_t modulator_phase_increment = state_.res.modulator_phase_increment;
   uint32_t target_increment = ComputePhaseIncrement(shifted_pitch);
@@ -369,13 +406,21 @@ void DigitalOscillator::RenderDigitalFilter(
       square_modulator_phase = kPhaseReset[(filter_type & 1) + 2];
     }
     
-    int32_t carrier = Interpolate824(wav_sine, modulator_phase);
+    uint32_t carrier_phase = modulator_phase;
+    if (filter_type == 1) {
+      // A bounded feedback phase warp moves the resonant peak without adding
+      // an oscillator or a second filter. At full COLOR it is below 1/32 cycle.
+      const int32_t warp = square_integrator * (parameter_[1] >> 8);
+      carrier_phase += static_cast<uint32_t>(warp) * 32u;
+    }
+    int32_t carrier = Interpolate824(wav_sine, carrier_phase);
     int32_t square_carrier = Interpolate824(wav_sine, square_modulator_phase);
     
     uint16_t saw = ~(phase_ >> 16);
     uint16_t double_saw = ~(phase_ >> 15);
     uint16_t triangle = (phase_ >> 15) ^ (phase_ & 0x80000000 ? 0xffff : 0x0000);
-    uint16_t window = parameter_[1] < 16384 ? saw : triangle;
+    uint16_t window = filter_type == 1 ? saw :
+        (parameter_[1] < 16384 ? saw : triangle);
 
     int32_t pulse = (square_carrier * double_saw) >> 16;
     if (state_.res.polarity) {
@@ -391,15 +436,39 @@ void DigitalOscillator::RenderDigitalFilter(
       saw_tri_signal = (carrier * window) >> 16;
       square_signal = pulse;
     } else {
-      saw_tri_signal = (window * (carrier + 32768) >> 16) - 32768;
+      // The 16-bit operands can multiply beyond signed int32. ZDRV uses the
+      // mathematically equivalent unsigned product; leave legacy Z modes as-is.
+      saw_tri_signal = filter_type == 1
+          ? static_cast<int32_t>(static_cast<uint32_t>(window) *
+              static_cast<uint32_t>(carrier + 32768) >> 16) - 32768
+          : (window * (carrier + 32768) >> 16) - 32768;
       square_signal = square_integrator;
       if (filter_type == 1) {
-        square_signal = (pulse + square_integrator) >> 1;
+        const int32_t resonance = 16384 + parameter_[1];
+        square_signal = (pulse +
+            (square_integrator * resonance >> 15)) >> 1;
       }
     }
-    uint16_t balance = (parameter_[1] < 16384 ? 
-                        parameter_[1] : ~parameter_[1]) << 2;
-    *buffer++ = Mix(saw_tri_signal, square_signal, balance);
+    uint16_t balance = filter_type == 1
+        ? 8192 + (static_cast<uint32_t>(parameter_[1]) * 3 >> 1)
+        : (parameter_[1] < 16384 ? parameter_[1] : ~parameter_[1]) << 2;
+    int32_t sample = Mix(saw_tri_signal, square_signal, balance);
+    if (filter_type == 1) {
+      // COLOR increases peak emphasis and a soft knee together; the knee
+      // compresses only the strongest resonant peaks, without hard clipping.
+      const int32_t driven = sample *
+          (32768 + (static_cast<int32_t>(parameter_[1]) * 3 >> 2)) >> 15;
+      int32_t magnitude = driven < 0 ? -driven : driven;
+      const int32_t knee = 32767 - (parameter_[1] >> 2);
+      if (magnitude > knee) magnitude = knee + ((magnitude - knee) >> 2);
+      if (magnitude > 32767) magnitude = 32767;
+      sample = driven < 0 ? -magnitude : magnitude;
+      // One-sample averaging attenuates the strongest alias-producing edges
+      // while keeping the continuous phase-distortion motion responsive.
+      sample = (sample + state_.res.zdrv_previous_output) >> 1;
+      state_.res.zdrv_previous_output = static_cast<int16_t>(sample);
+    }
+    *buffer++ = sample;
   }
   state_.res.modulator_phase = modulator_phase;
   state_.res.square_modulator_phase = square_modulator_phase;
@@ -952,13 +1021,22 @@ void DigitalOscillator::RenderHarmonics(
   }
   
   int32_t attenuation = 2147483647 / total;
+  bool has_audible_partial = false;
   for (size_t i = 0; i < kNumAdditiveHarmonics; ++i) {
     if ((phase_increment >> 16) * (i + 1) > 0x4000) {
       target_amplitude[i] = 0;
     } else {
       target_amplitude[i] = target_amplitude[i] * attenuation >> 16;
+      // A target below 256 cannot start the existing 1/256 amplitude slew
+      // from zero, even though its integer value is nonzero.
+      has_audible_partial |= target_amplitude[i] >= 256;
     }
     amplitude[i] = state_.hrm.amplitude[i];
+  }
+  // Keep the fundamental when quantization and Nyquist culling remove every
+  // spectral peak. The existing amplitude slew softens entry into this range.
+  if (!has_audible_partial && (phase_increment >> 16) <= 0x4000) {
+    target_amplitude[0] = 432;
   }
   
   while (size) {
@@ -1898,6 +1976,13 @@ void DigitalOscillator::RenderTwinPeaksNoise(
   int32_t c2 = Interpolate824(lut_resonator_coefficient, p2 << 17);
   int32_t s2 = Interpolate824(lut_resonator_scale, p2 << 17);
 
+  // At very low pitches both scales can round the noise excitation to zero.
+  // Five is the smallest scale that can produce a nonzero 16-bit excitation.
+  if (s1 < 5 && s2 < 5) {
+    s1 = 5;
+    s2 = 5;
+  }
+
   c1 = c1 * q >> 16;
   c2 = c2 * q >> 16;
 
@@ -2524,18 +2609,18 @@ void DigitalOscillator::RenderYourAlgo(
 */
 
 /* static */
-DigitalOscillator::RenderFn DigitalOscillator::fn_table_[] = {
+DigitalOscillator::RenderFn const DigitalOscillator::fn_table_[] = {
   &DigitalOscillator::RenderTripleRingMod,
   &DigitalOscillator::RenderSawSwarm,
   &DigitalOscillator::RenderComb,
-  &DigitalOscillator::RenderToy,
+  0,  // TOY
   &DigitalOscillator::RenderDigitalFilter,
   &DigitalOscillator::RenderDigitalFilter,
   &DigitalOscillator::RenderDigitalFilter,
   &DigitalOscillator::RenderDigitalFilter,
-  &DigitalOscillator::RenderVosim,
-  &DigitalOscillator::RenderVowel,
-  &DigitalOscillator::RenderVowelFof,
+  0,  // VOSM
+  0,  // VOWL
+  0,  // VFOF
   &DigitalOscillator::RenderHarmonics,
   &DigitalOscillator::RenderFm,
   &DigitalOscillator::RenderFeedbackFm,
@@ -2543,22 +2628,22 @@ DigitalOscillator::RenderFn DigitalOscillator::fn_table_[] = {
   &DigitalOscillator::RenderPlucked,
   &DigitalOscillator::RenderBowed,
   &DigitalOscillator::RenderBlown,
-  &DigitalOscillator::RenderFluted,
+  0,  // FLUT
   &DigitalOscillator::RenderStruckBell,
   &DigitalOscillator::RenderStruckDrum,
   &DigitalOscillator::RenderKick,
   &DigitalOscillator::RenderCymbal,
-  &DigitalOscillator::RenderSnare,
+  0,  // SNAR
   &DigitalOscillator::RenderWavetables,
   &DigitalOscillator::RenderWaveMap,
   &DigitalOscillator::RenderWaveLine,
   &DigitalOscillator::RenderWaveParaphonic,
   &DigitalOscillator::RenderFilteredNoise,
   &DigitalOscillator::RenderTwinPeaksNoise,
-  &DigitalOscillator::RenderClockedNoise,
+  0,  // CLKN
   &DigitalOscillator::RenderGranularCloud,
-  &DigitalOscillator::RenderParticleNoise,
-  &DigitalOscillator::RenderDigitalModulation,
+  0,  // PRTC
+  0,  // QPSK
   // &DigitalOscillator::RenderYourAlgo,
 
   &DigitalOscillator::RenderQuestionMark

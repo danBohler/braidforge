@@ -2532,7 +2532,7 @@ const int16_t wav_bandlimited_comb_14[] = {
 };
 
 
-const int16_t* waveform_table[] = {
+const int16_t* const waveform_table[] = {
   wav_formant_sine,
   wav_formant_square,
   wav_sine,

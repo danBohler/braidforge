@@ -43,8 +43,60 @@ void MacroOscillator::Render(
     const uint8_t* sync,
     int16_t* buffer,
     size_t size) {
+  if (shape_ == MACRO_OSC_SHAPE_INHR) {
+    RenderInhr(sync, buffer, size);
+    return;
+  }
+  if (shape_ == MACRO_OSC_SHAPE_FMBS) {
+    RenderFmbs(sync, buffer, size);
+    return;
+  }
+  if (shape_ == MACRO_OSC_SHAPE_2XM) {
+    Render2xm(sync, buffer, size);
+    return;
+  }
+  if (shape_ == MACRO_OSC_SHAPE_PLK2) {
+    RenderPlk2(sync, buffer, size);
+    return;
+  }
+  // Preserve a legacy unsupported shape ID as an explicit silent state.
+  // Never index a removed renderer or silently substitute another shape.
+  if (shape_ != MACRO_OSC_SHAPE_QUESTION_MARK &&
+      !IsShapePlayable(static_cast<uint8_t>(shape_))) {
+    memset(buffer, 0, size * sizeof(*buffer));
+    return;
+  }
   RenderFn fn = fn_table_[shape_];
   (this->*fn)(sync, buffer, size);
+}
+
+void MacroOscillator::RenderInhr(
+    const uint8_t*, int16_t* buffer, size_t size) {
+  inhr_.Configure(digital_oscillator_.phase_increment_for_pitch(pitch_),
+                  parameter_[0], parameter_[1]);
+  inhr_.Render(buffer, size);
+}
+
+void MacroOscillator::RenderFmbs(
+    const uint8_t*, int16_t* buffer, size_t size) {
+  fmbs_.SetPitch(digital_oscillator_.phase_increment_for_pitch(pitch_));
+  fmbs_.SetControls(parameter_[0], parameter_[1]);
+  fmbs_.Render(buffer, size);
+}
+
+void MacroOscillator::Render2xm(
+    const uint8_t*, int16_t* buffer, size_t size) {
+  vintage_2xm_.SetControls(parameter_[0], parameter_[1]);
+  vintage_2xm_.SetPitch(
+      digital_oscillator_.phase_increment_for_pitch(pitch_));
+  vintage_2xm_.Render(buffer, size);
+}
+
+void MacroOscillator::RenderPlk2(
+    const uint8_t*, int16_t* buffer, size_t size) {
+  digital_oscillator_.RenderPlk2(
+      digital_oscillator_.phase_increment_for_pitch(pitch_),
+      parameter_[0], parameter_[1], buffer, size);
 }
 
 void MacroOscillator::RenderCSaw(
@@ -376,7 +428,7 @@ void MacroOscillator::RenderSawComb(
 }
 
 /* static */
-MacroOscillator::RenderFn MacroOscillator::fn_table_[] = {
+MacroOscillator::RenderFn const MacroOscillator::fn_table_[] = {
   &MacroOscillator::RenderCSaw,
   &MacroOscillator::RenderMorph,
   &MacroOscillator::RenderSawSquare,

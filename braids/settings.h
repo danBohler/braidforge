@@ -91,10 +91,47 @@ enum MacroOscillatorShape {
   MACRO_OSC_SHAPE_DIGITAL_MODULATION,
 
   MACRO_OSC_SHAPE_QUESTION_MARK,
+  MACRO_OSC_SHAPE_INHR,
+  MACRO_OSC_SHAPE_FMBS,
+  MACRO_OSC_SHAPE_2XM,
+  MACRO_OSC_SHAPE_PLK2,
   // MACRO_OSC_SHAPE_YOUR_ALGO
   MACRO_OSC_SHAPE_LAST,
   MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META = MACRO_OSC_SHAPE_DIGITAL_MODULATION
 };
+
+// Keep the original numeric IDs for SettingsData and snapshot records.
+// The removed algorithms are unavailable in this firmware build.
+inline bool IsShapeSelectable(uint8_t shape) {
+  if (shape > MACRO_OSC_SHAPE_PLK2) return false;
+  switch (shape) {
+    case MACRO_OSC_SHAPE_QUESTION_MARK:
+    case MACRO_OSC_SHAPE_TOY:
+    case MACRO_OSC_SHAPE_VOSIM:
+    case MACRO_OSC_SHAPE_VOWEL:
+    case MACRO_OSC_SHAPE_VOWEL_FOF:
+    case MACRO_OSC_SHAPE_FLUTED:
+    case MACRO_OSC_SHAPE_SNARE:
+    case MACRO_OSC_SHAPE_CLOCKED_NOISE:
+    case MACRO_OSC_SHAPE_PARTICLE_NOISE:
+    case MACRO_OSC_SHAPE_DIGITAL_MODULATION:
+    case MACRO_OSC_SHAPE_DIGITAL_FILTER_LP:
+    case MACRO_OSC_SHAPE_DIGITAL_FILTER_BP:
+    case MACRO_OSC_SHAPE_DIGITAL_FILTER_HP:
+      return false;
+    default:
+      return true;
+  }
+}
+
+// Existing snapshots may contain the three hidden Z filters. Their DSP and
+// numeric IDs remain available for LOAD/SAVE, but selection and RANDOM skip them.
+inline bool IsShapePlayable(uint8_t shape) {
+  return IsShapeSelectable(shape) ||
+      shape == MACRO_OSC_SHAPE_DIGITAL_FILTER_LP ||
+      shape == MACRO_OSC_SHAPE_DIGITAL_FILTER_BP ||
+      shape == MACRO_OSC_SHAPE_DIGITAL_FILTER_HP;
+}
 
 enum Resolution {
   RESOLUTION_2_BIT,
@@ -154,7 +191,10 @@ enum Setting {
   SETTING_CV_TESTER,
   SETTING_MARQUEE,
   SETTING_VERSION,
-  SETTING_LAST
+  SETTING_LAST,
+  // The eight legacy AD/quantizer fields remain in SettingsData but are
+  // no longer exposed in the settings menu.
+  SETTING_MENU_COUNT = SETTING_LAST - 8
 };
 
 struct SettingsData {
@@ -208,12 +248,40 @@ struct SettingMetadata {
 
 class Settings {
  public:
-  Settings() { }
+  enum StorageStatus {
+    kStorageUninitialized,
+    kStorageLegacyReadOnly,
+    kStorageNewReady,
+    kStorageNewDegraded,
+    kStorageMigrationIncomplete,
+    kStorageConflict,
+    kStorageCorrupt,
+    kStorageReadFailure,
+    kStorageNoConfiguration
+  };
+  enum SaveResult {
+    kSaveOk,
+    kSaveNoConfiguration,
+    kSaveReadOnly,
+    kSaveBackendUnavailable
+  };
+
+  Settings() : status_(kStorageUninitialized), loaded_(false), paques_(false) { }
   ~Settings() { }
   
-  void Init();
-  void Save();
-  void Reset();
+  StorageStatus Init();
+  // The supplied 4 KiB remain caller-owned. This entry point is read-only
+  // and also permits simulated-memory tests without mapping STM32 addresses.
+  StorageStatus InitFromMemory(const uint8_t* region, uint16_t length);
+  SaveResult Save();
+  SaveResult Reset();
+  StorageStatus storage_status() const { return status_; }
+  // Read-only preflight for the snapshot writer. Global pages are never
+  // changed by this operation; both calibration copies must agree.
+  bool CanWriteSnapshots() const;
+  bool CanWriteSnapshotsFromMemory(const uint8_t* region,
+                                   uint16_t length) const;
+  bool has_configuration() const { return loaded_; }
   
   void SetValue(Setting setting, uint8_t value) {
     uint8_t* data = static_cast<uint8_t*>(static_cast<void*>(&data_));
@@ -273,36 +341,14 @@ class Settings {
   inline const SettingsData& data() const { return data_; }
   inline SettingsData* mutable_data() { return &data_; }
   
-  void Calibrate(
+  SaveResult Calibrate(
       int32_t adc_code_c2,
       int32_t adc_code_c4,
       int32_t adc_code_fm,
       int32_t adc_code_p0_min,
       int32_t adc_code_p0_max,
       int32_t adc_code_p1_min,
-      int32_t adc_code_p1_max) {
-    if (adc_code_c4 != adc_code_c2) {
-      int32_t scale = (24 * 128 * 4096L) / (adc_code_c4 - adc_code_c2);
-      data_.pitch_cv_scale = scale;
-      data_.pitch_cv_offset = (60 << 7) - 
-          (scale * ((adc_code_c2 + adc_code_c4) >> 1) >> 12);
-      data_.fm_cv_offset = adc_code_fm;
-    }
-    
-    // int32_t min_code[2] = { adc_code_p0_min, adc_code_p1_min };
-    // int32_t max_code[2] = { adc_code_p0_max, adc_code_p1_max };
-    //
-    // for (int i = 0; i < 2; ++i) {
-    //   int32_t d = max_code[i] - min_code[i];
-    //   if (d > 3700) {
-    //     int32_t scale = (32768 * 4106) / d;
-    //     int32_t offset = -(min_code[i] * scale >> 12) - 40;
-    //     data_.parameter_cv_offset[i] = offset;
-    //     data_.parameter_cv_scale[i] = scale;
-    //   }
-    // }
-    Save();
-  }
+      int32_t adc_code_p1_max);
   
   inline int32_t adc_to_pitch(int32_t pitch_adc_code) const {
     if (data_.pitch_range == PITCH_RANGE_EXTERNAL ||
@@ -357,14 +403,16 @@ class Settings {
   
  private:
   void CheckPaques();
+  static bool ValidateData(const uint8_t* bytes);
+  SaveResult UnavailableSaveResult() const;
 
   SettingsData data_;
-  
-  uint16_t version_token_;
+  StorageStatus status_;
+  bool loaded_;
   bool paques_;
   
   static const SettingMetadata metadata_[SETTING_LAST];
-  static const Setting settings_order_[SETTING_LAST];
+  static const Setting settings_order_[SETTING_MENU_COUNT];
 
   DISALLOW_COPY_AND_ASSIGN(Settings);
 };

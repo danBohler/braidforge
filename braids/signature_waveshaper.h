@@ -86,7 +86,8 @@ class SignatureWaveshaper {
   }
 
  private:
-  int32_t transfer_[257];
+  // Mix() returns int16_t; retain exactly those values in half the SRAM.
+  int16_t transfer_[257];
    
   DISALLOW_COPY_AND_ASSIGN(SignatureWaveshaper);
 };
