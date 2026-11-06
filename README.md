@@ -1,3 +1,21 @@
+# Braidforge
+
+Firmware experimental para Magpie µBraids, desarrollado a partir del código
+abierto de Mutable Instruments Braids. Incluye snapshots persistentes, una
+interfaz de presets y motores DSP adicionales. Los experimentos que aún no
+forman parte del firmware están separados en
+[`tools/braids-arm/prototypes`](tools/braids-arm/prototypes/).
+
+La [documentación de compilación ARM](tools/braids-arm/README.md) describe el
+entorno reproducible. Este repositorio no contiene volcados personales de
+FLASH, calibración ni paquetes de instalación de un módulo concreto. Antes de
+usar firmware en hardware, conserva una copia verificable de su FLASH.
+
+El proyecto original, sus avisos de autoría y sus licencias se conservan a
+continuación.
+
+---
+
 Mutable Instruments' Eurorack Modules.
 
 * [Beads](http://mutable-instruments.net/modules/beads): Texture synthesizer (1).

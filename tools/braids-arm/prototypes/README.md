@@ -200,3 +200,25 @@ report at `stmlib/utils/dsp.h:128:23` from earlier PLUK testing is separate
 from this prototype. No STM32 cycle counter or physical audio path was used.
 The measured iteration bound is ready for controlled STM32 cycle measurement,
 but it does not establish real-time safety on the 72 MHz target.
+
+## PLK2 Metal 2.1: recorded excitation (offline only)
+
+`plk2_21_dsp.cc/.h` contains two experiments that share PLK2's existing four
+delay lines: recorded excitation inside the Karplus–Strong line and a short
+output transient over Metal 2.0. `render_plk2_21.cc` and
+`analyze_plk2_21.py` produce and compare WAVs. They are excluded from the
+firmware makefile. No installable image is generated.
+
+The two PCM8 tables in `plk2_21_sample.h` are derived from [VCSL Concert Harp
+KSHarp_C3_mf3.wav](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C3_mf3.wav)
+and [VCSL Dan Tranh C#3 ff](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%233_ff_1.wav).
+VCSL identifies the collection as [CC0](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE).
+The source hashes are embedded in the generated header; the unmodified
+recordings stay outside this repository. Regenerate the tables with
+`generate_plk2_21_sample.py HARP.wav ZITHER.wav plk2_21_sample.h` using Python,
+NumPy and FFmpeg.
+
+The free [2hp Pluck Ableton pack](https://thevelvetshadow.gumroad.com/l/LP012)
+does not publish a clear redistribution permission on its public page. Its
+audio was not downloaded or incorporated. These experiments are not claimed
+to reproduce the 2hp module's sound.
