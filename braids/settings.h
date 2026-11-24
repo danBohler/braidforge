@@ -95,6 +95,14 @@ enum MacroOscillatorShape {
   MACRO_OSC_SHAPE_FMBS,
   MACRO_OSC_SHAPE_2XM,
   MACRO_OSC_SHAPE_PLK2,
+  MACRO_OSC_SHAPE_EBSL,
+  MACRO_OSC_SHAPE_EBCM,
+  MACRO_OSC_SHAPE_EBIN,
+  MACRO_OSC_SHAPE_PKCL,
+  MACRO_OSC_SHAPE_PKMT,
+  MACRO_OSC_SHAPE_EBSM,
+  MACRO_OSC_SHAPE_PMRF,  // Reserved ID 58: unavailable in recovery.
+  MACRO_OSC_SHAPE_BASIMILUS,  // Reserved ID 59: unavailable in recovery.
   // MACRO_OSC_SHAPE_YOUR_ALGO
   MACRO_OSC_SHAPE_LAST,
   MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META = MACRO_OSC_SHAPE_DIGITAL_MODULATION
@@ -103,7 +111,7 @@ enum MacroOscillatorShape {
 // Keep the original numeric IDs for SettingsData and snapshot records.
 // The removed algorithms are unavailable in this firmware build.
 inline bool IsShapeSelectable(uint8_t shape) {
-  if (shape > MACRO_OSC_SHAPE_PLK2) return false;
+  if (shape >= MACRO_OSC_SHAPE_LAST) return false;
   switch (shape) {
     case MACRO_OSC_SHAPE_QUESTION_MARK:
     case MACRO_OSC_SHAPE_TOY:
@@ -118,6 +126,19 @@ inline bool IsShapeSelectable(uint8_t shape) {
     case MACRO_OSC_SHAPE_DIGITAL_FILTER_LP:
     case MACRO_OSC_SHAPE_DIGITAL_FILTER_BP:
     case MACRO_OSC_SHAPE_DIGITAL_FILTER_HP:
+    case MACRO_OSC_SHAPE_WAVETABLES:
+    case MACRO_OSC_SHAPE_WAVE_MAP:
+    case MACRO_OSC_SHAPE_WAVE_LINE:
+    case MACRO_OSC_SHAPE_FILTERED_NOISE:
+    case MACRO_OSC_SHAPE_TWIN_PEAKS_NOISE:
+    case MACRO_OSC_SHAPE_GRANULAR_CLOUD:
+    case MACRO_OSC_SHAPE_EBCM:
+    case MACRO_OSC_SHAPE_2XM:
+    case MACRO_OSC_SHAPE_PLK2:
+    case MACRO_OSC_SHAPE_PMRF:
+    case MACRO_OSC_SHAPE_BASIMILUS:
+    case MACRO_OSC_SHAPE_PKCL:
+    case MACRO_OSC_SHAPE_PKMT:
       return false;
     default:
       return true;

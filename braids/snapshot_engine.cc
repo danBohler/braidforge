@@ -8,6 +8,7 @@ namespace braids {
 snapshot_reader::OpenResult SnapshotEngine::OpenFlash() {
   active_ = false;
   empty_selected_ = false;
+  transient_ = false;
   save_fault_latched_ = false;
   open_status_ = reader_.OpenFlash();
   return open_status_;
@@ -17,6 +18,7 @@ snapshot_reader::OpenResult SnapshotEngine::OpenMemory(const uint8_t* bank_a,
                                                        const uint8_t* bank_b) {
   active_ = false;
   empty_selected_ = false;
+  transient_ = false;
   save_fault_latched_ = false;
   open_status_ = reader_.OpenMemory(
       bank_a, bank_b, snapshot_codec::kFlashPageSize);
@@ -43,6 +45,7 @@ snapshot_reader::SlotResult SnapshotEngine::LoadSlot(
   slot_ = slot;
   active_ = true;
   empty_selected_ = false;
+  transient_ = false;
   return snapshot_reader::kSlotReady;
 }
 
@@ -53,6 +56,7 @@ snapshot_reader::SlotResult SnapshotEngine::SelectEmptySlot(uint8_t slot) {
   slot_ = slot;
   active_ = false;
   empty_selected_ = true;
+  transient_ = false;
   return result;
 }
 
@@ -72,6 +76,23 @@ bool SnapshotEngine::BeginFromEmpty(uint8_t shape, uint16_t timbre_adc,
   adc_reference_[1] = settings.adc_to_parameter(1, color_adc);
   snapshot_ = sound;
   active_ = true;
+  transient_ = false;
+  return true;
+}
+
+bool SnapshotEngine::BeginTransient(uint16_t timbre_adc, uint16_t color_adc,
+                                    const Settings& settings) {
+  if (active_) return true;
+  if (empty_selected_ || !IsShapeSelectable(settings.shape())) return false;
+  snapshot_codec::Snapshot sound = {
+    static_cast<uint8_t>(settings.shape()),
+    Parameter(0, timbre_adc, settings), Parameter(1, color_adc, settings), { 0 }
+  };
+  adc_reference_[0] = settings.adc_to_parameter(0, timbre_adc);
+  adc_reference_[1] = settings.adc_to_parameter(1, color_adc);
+  snapshot_ = sound;
+  active_ = true;
+  transient_ = true;
   return true;
 }
 
@@ -203,6 +224,7 @@ SnapshotSaveResult SnapshotEngine::SaveCapturedSlot(
   slot_ = target_slot;
   active_ = true;
   empty_selected_ = false;
+  transient_ = false;
   saved_shape_ = candidate.shape;
   saved_timbre_ = candidate.timbre;
   saved_color_ = candidate.color;

@@ -91,31 +91,6 @@ uint32_t DigitalOscillator::ComputeDelay(int16_t midi_pitch) {
   return delay;
 }
 
-void DigitalOscillator::InitPlk2() {
-  // PLK2 reuses the same union storage as PLUK. Force the next original
-  // digital shape to run its normal Init() even if it has the same ID as
-  // before PLK2 was selected.
-  previous_shape_ = OSC_SHAPE_QUESTION_MARK_LAST;
-  plk2_.Init(state_.plk2, delay_lines_.ks, Random::GetWord());
-}
-
-void DigitalOscillator::RenderPlk2(
-    uint32_t increment, uint16_t damp, uint16_t decay,
-    int16_t* buffer, size_t size) {
-  // The string kernel emits two 96 kHz samples per 48 kHz internal step.
-  const uint32_t internal_increment = increment > 0x7fffffffUL
-      ? 0xffffffffUL : increment << 1;
-  plk2_.SetPitchIncrement(internal_increment);
-  plk2_.SetControls(damp, decay);
-  if (strike_) {
-    plk2_.Trigger();
-    strike_ = false;
-  }
-  if (!plk2_.Render(buffer, size)) {
-    memset(buffer, 0, size * sizeof(*buffer));
-  }
-}
-
 void DigitalOscillator::Render(
     const uint8_t* sync,
     int16_t* buffer,
@@ -142,7 +117,7 @@ void DigitalOscillator::Render(
     return;
   }
   
-  if (shape_ != previous_shape_) {
+  if (state_invalidated_ || shape_ != previous_shape_) {
     Init();
     previous_shape_ = shape_;
     init_ = true;
@@ -2634,14 +2609,14 @@ DigitalOscillator::RenderFn const DigitalOscillator::fn_table_[] = {
   &DigitalOscillator::RenderKick,
   &DigitalOscillator::RenderCymbal,
   0,  // SNAR
-  &DigitalOscillator::RenderWavetables,
-  &DigitalOscillator::RenderWaveMap,
-  &DigitalOscillator::RenderWaveLine,
+  0,  // Wavetables retired; ID remains reserved.
+  0,  // WaveMap retired; ID remains reserved.
+  0,  // WaveLine retired; ID remains reserved.
   &DigitalOscillator::RenderWaveParaphonic,
-  &DigitalOscillator::RenderFilteredNoise,
-  &DigitalOscillator::RenderTwinPeaksNoise,
+  0,  // FilteredNoise retired; ID remains reserved.
+  0,  // TwinPeaksNoise retired; ID remains reserved.
   0,  // CLKN
-  &DigitalOscillator::RenderGranularCloud,
+  0,  // GranularCloud retired; ID remains reserved.
   0,  // PRTC
   0,  // QPSK
   // &DigitalOscillator::RenderYourAlgo,

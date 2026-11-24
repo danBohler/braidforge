@@ -222,6 +222,7 @@ void RenderBlock(uint8_t block) {
   if (ui.paques()) {
     osc.set_shape(MACRO_OSC_SHAPE_QUESTION_MARK);
   } else if (settings.meta_modulation() &&
+             IsShapePlayable(snapshot_engine.shape_or(settings.shape())) &&
              snapshot_engine.shape_or(settings.shape()) <
                  MACRO_OSC_SHAPE_INHR) {
     int16_t shape = adc.channel(3);

@@ -19,7 +19,7 @@ enum {
   kPageImageSize = kCommitOffset + 2,
   kFlashPageSize = 1024,
   kFormatVersion = 1,
-  kMaxShape = 51
+  kMaxShape = 59
 };
 
 // Bit 7 is the flash-friendly validity bit: zero = valid, one = empty.

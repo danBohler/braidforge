@@ -12,7 +12,9 @@ enum EbmbMode { kSolidEbm, kCmiBass, kIndustrialBass };
 class EbmbDsp {
  public:
   explicit EbmbDsp(EbmbMode mode);
+  void SetMode(EbmbMode mode) { mode_ = mode; }
   void Init();
+  void Configure(uint32_t phase_increment, uint16_t timbre, uint16_t color);
   void SetPitch(uint32_t phase_increment);
   void SetControls(uint16_t timbre, uint16_t color);
   void Trigger();

@@ -22,7 +22,7 @@ class SnapshotEngine {
  public:
   SnapshotEngine()
       : open_status_(snapshot_reader::kOpenNoValidBank),
-        active_(false), empty_selected_(false),
+        active_(false), empty_selected_(false), transient_(false),
         save_fault_latched_(false), slot_(0) { }
 
   // Open once outside the audio interrupt. No preset is loaded automatically.
@@ -40,13 +40,20 @@ class SnapshotEngine {
   // The first SHAPE edit creates an unsaved working sound in that slot.
   bool BeginFromEmpty(uint8_t shape, uint16_t timbre_adc,
                       uint16_t color_adc, const Settings& settings);
+  // Start an unsaved working sound from the global SHAPE and live controls.
+  // This does not select a slot or change persistent data.
+  bool BeginTransient(uint16_t timbre_adc, uint16_t color_adc,
+                      const Settings& settings);
   snapshot_reader::SlotResult InspectSlot(
       uint8_t slot, snapshot_codec::Snapshot* output) const {
     return reader_.ReadSlot(slot, output);
   }
 
   bool has_active_snapshot() const { return active_; }
-  bool has_selection() const { return active_ || empty_selected_; }
+  bool has_selection() const {
+    return (active_ && !transient_) || empty_selected_;
+  }
+  bool transient() const { return transient_; }
   bool selected_empty() const { return empty_selected_; }
   bool audio_muted() const { return empty_selected_ && !active_; }
   snapshot_reader::OpenResult open_status() const { return open_status_; }
@@ -96,6 +103,7 @@ class SnapshotEngine {
   snapshot_reader::OpenResult open_status_;
   bool active_;
   bool empty_selected_;
+  bool transient_;
   bool save_fault_latched_;
   uint8_t slot_;
   uint8_t saved_shape_;

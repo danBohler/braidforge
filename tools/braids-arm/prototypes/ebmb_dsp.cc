@@ -66,6 +66,13 @@ void EbmbDsp::SetControls(uint16_t timbre, uint16_t color) {
   SetPitch(base_increment_);
 }
 
+void EbmbDsp::Configure(uint32_t phase_increment,
+                        uint16_t timbre, uint16_t color) {
+  timbre_ = timbre > 32767 ? 32767 : timbre;
+  color_ = color > 32767 ? 32767 : color;
+  SetPitch(phase_increment);
+}
+
 void EbmbDsp::Trigger() {
   attack_phase_ = 0;
   attack_envelope_ = 32767;
@@ -195,9 +202,12 @@ int16_t EbmbDsp::Clip(int32_t value) {
 
 int16_t EbmbDsp::Shape(int32_t value) const {
   const int32_t drive = 1500 + (static_cast<uint32_t>(color_) * 12500u >> 15);
-  const int32_t magnitude = value < 0 ? -value : value;
-  const int32_t square_q15 = value * magnitude >> 15;
-  const int32_t shaped = value + (square_q15 * drive >> 15);
+  // The waveshaper operates on PCM16. An over-range sum would overflow the
+  // signed multiply before the final clip, so bound it at the input instead.
+  const int32_t input = Clip(value);
+  const int32_t magnitude = input < 0 ? -input : input;
+  const int32_t square_q15 = input * magnitude >> 15;
+  const int32_t shaped = input + (square_q15 * drive >> 15);
   return Clip(shaped);
 }
 

@@ -70,9 +70,9 @@ uint8_t StepSelectableShape(uint8_t shape, int16_t increment) {
     do {
       candidate += direction;
     } while (candidate >= 0 &&
-             candidate <= MACRO_OSC_SHAPE_PLK2 &&
+             candidate <= MACRO_OSC_SHAPE_EBSM &&
              !IsShapeSelectable(static_cast<uint8_t>(candidate)));
-    if (candidate < 0 || candidate > MACRO_OSC_SHAPE_PLK2) break;
+    if (candidate < 0 || candidate > MACRO_OSC_SHAPE_EBSM) break;
     shape = static_cast<uint8_t>(candidate);
   }
   return shape;
@@ -83,6 +83,8 @@ void Ui::Init() {
   encoder_.Init();
   display_.Init();
   queue_.Init();
+  encoder_press_time_ = 0;
+  inhibit_further_switch_events_ = false;
   cv_epoch_ = 0;
   sub_clock_ = 0;
   value_ = 0;
@@ -193,8 +195,8 @@ void Ui::ConfirmSave() {
   ReadCvPair(&timbre_adc, &color_adc);
   snapshot_codec::Snapshot first = { 0, 0, 0, { 0 } };
   const snapshot_codec::Snapshot* active = snapshot_engine.active_snapshot();
-  if (!active) {
-    first.shape = settings.shape();
+  if (!active || snapshot_engine.transient()) {
+    first.shape = snapshot_engine.shape_or(settings.shape());
     first.name[0] = 'P';
     first.name[1] = '0' + (save_target_slot_ + 1) / 10;
     first.name[2] = '0' + (save_target_slot_ + 1) % 10;
@@ -294,7 +296,7 @@ void Ui::GenerateRandom() {
   uint8_t shape = active->shape;
   if (random_mode_ == 1) {
     uint8_t count = 0;
-    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_PLK2; ++id) {
+    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_EBSM; ++id) {
       if (IsShapeSelectable(id)) ++count;
     }
     if (count == 0) {
@@ -302,7 +304,7 @@ void Ui::GenerateRandom() {
       return;
     }
     uint8_t index = NextRandomWord() % count;
-    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_PLK2; ++id) {
+    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_EBSM; ++id) {
       if (IsShapeSelectable(id)) {
         if (index == 0) {
           shape = id;
@@ -413,7 +415,7 @@ void Ui::RefreshDisplay() {
             : settings.GetValue(SETTING_OSCILLATOR_SHAPE);
         display_.Print(IsShapePlayable(shape)
             ? settings.metadata(SETTING_OSCILLATOR_SHAPE).strings[shape]
-            : "ERR ");
+            : "UNAV");
       }
       break;
 
@@ -442,7 +444,7 @@ void Ui::RefreshDisplay() {
         }
         if (setting_ == SETTING_OSCILLATOR_SHAPE &&
             !IsShapePlayable(value)) {
-          display_.Print("ERR ");
+          display_.Print("UNAV");
         } else {
           display_.Print(settings.metadata(setting_).strings[value]);
         }
@@ -533,12 +535,17 @@ void Ui::OnLongClick() {
       break;
 
     case MODE_PRESET_SHAPE_EDIT:
-      if (snapshot_engine.has_active_snapshot()) {
+      {
+        int16_t timbre_adc;
+        int16_t color_adc;
+        ReadCvPair(&timbre_adc, &color_adc);
+        if (!snapshot_engine.BeginTransient(timbre_adc, color_adc, settings)) {
+          mode_ = MODE_PRESET_UNAVAILABLE;
+          break;
+        }
         SeedRandom();
         random_mode_ = 0;
         mode_ = MODE_PRESET_RANDOM;
-      } else {
-        mode_ = MODE_PRESET_UNAVAILABLE;
       }
       break;
 
@@ -615,7 +622,8 @@ void Ui::OnClick() {
       if (carousel_index_ == 0) {
         browser_slot_ = 0;
         snapshot_codec::Snapshot candidate;
-        if (snapshot_engine.has_active_snapshot() &&
+        if (snapshot_engine.has_selection() &&
+            snapshot_engine.has_active_snapshot() &&
             !snapshot_engine.selected_empty() &&
             snapshot_engine.InspectSlot(snapshot_engine.active_slot(),
                                         &candidate) == snapshot_reader::kSlotReady) {

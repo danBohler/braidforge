@@ -33,7 +33,6 @@
 
 #include "braids/excitation.h"
 #include "braids/svf.h"
-#include "braids/plk2_dsp.h"
 
 #include <cstring>
 
@@ -223,7 +222,6 @@ union DigitalOscillatorState {
   VowelSynthesizerState vow;
   SawSwarmState saw;
   PluckState plk[4];
-  Plk2VoiceState plk2[4];
   FeedbackFmState ffm;
   ParticleNoiseState pno;
   PhysicalModellingState phy;
@@ -258,6 +256,7 @@ class DigitalOscillator {
     phase_ = 0;
     strike_ = true;
     init_ = true;
+    state_invalidated_ = false;
   }
   
   inline void set_shape(DigitalOscillatorShape shape) {
@@ -288,16 +287,20 @@ class DigitalOscillator {
   inline uint32_t phase_increment_for_pitch(int16_t pitch) {
     return ComputePhaseIncrement(pitch);
   }
+
+  // PLK2 uses the upper half of the existing comb allocation.  The three
+  // original PLUK lines occupy the lower half and are never overwritten.
+  inline int16_t* plk2_shared_delay() { return delay_lines_.comb + 4096; }
+
+  // PLK2 bypasses DigitalOscillator::Render.  Force the next digital SHAPE to
+  // initialize its state rather than resuming an old voice after PLK2.
+  inline void invalidate_after_plk2() {
+    state_invalidated_ = true;
+  }
   
   inline void Strike() {
     strike_ = true;
   }
-
-  // PLK2 shares the original four pluck-state slots and 4 x 1025 delay
-  // lines. The separate union member leaves the PLUK layout untouched.
-  void InitPlk2();
-  void RenderPlk2(uint32_t increment, uint16_t damp, uint16_t decay,
-                  int16_t* buffer, size_t size);
 
   void Render(const uint8_t* sync, int16_t* buffer, size_t size);
   
@@ -365,11 +368,11 @@ class DigitalOscillator {
   
   bool init_;
   bool strike_;
+  bool state_invalidated_;
 
   DigitalOscillatorShape shape_;
   DigitalOscillatorShape previous_shape_;
   DigitalOscillatorState state_;
-  Plk2Dsp plk2_;
   
   Excitation pulse_[4];
   Svf svf_[3];

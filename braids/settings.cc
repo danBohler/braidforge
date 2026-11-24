@@ -374,6 +374,14 @@ const char* const algo_values[] = {
     "FMBS",
     "2XM ",
     "PLK2",
+    "EBSL",
+    "EBCM",
+    "EBIN",
+    "PKCL",
+    "PKMT",
+    "EBSM",
+    "UNAV",  // Reserved 58
+    "UNAV",  // Reserved 59
 };
 
 const char* const bits_values[] = {
@@ -490,7 +498,7 @@ const char* const note_values[] = {
 
 /* static */
 const SettingMetadata Settings::metadata_[] = {
-  { 0, MACRO_OSC_SHAPE_PLK2, "WAVE", algo_values },
+  { 0, MACRO_OSC_SHAPE_BASIMILUS, "WAVE", algo_values },
   { 0, RESOLUTION_LAST - 1, "BITS", bits_values },
   { 0, SAMPLE_RATE_LAST - 1, "RATE", rates_values },
   { 0, 15, "\x8F""TIM", zero_to_fifteen_values },
