@@ -21,3 +21,7 @@ sha256sum build/braids/braids.bin
 El enlace limpio reproducido con esos parámetros produjo el mismo SHA-256 del BIN instalado. `build/` está ignorado por Git. Las muestras derivadas de FreePats Synth Bass #2 usadas por EBSM están acompañadas por `tools/braids-arm/prototypes/EBSM_AUDIO_PROVENANCE.md` y la licencia CC0 archivada en ese directorio.
 
 Los artefactos ELF/MAP/BIN de referencia y el respaldo íntegro del trabajo anterior están en la carpeta privada `stable-recovery-20261124-mjiojyv4` bajo `backups/braidforge-private/`. La aprobación auditiva de Recovery, en particular BELL, HARM, WTx4 y EBSM, sigue pendiente.
+
+## Limpieza de la rama 2026-11-25
+
+Los fuentes inactivos de PLK2 y Vintage 2XM se archivaron fuera del árbol activo. `braids/plk2_dsp.cc` y `braids/vintage_2xm.cc` contienen solo comentarios: conservan el orden de objetos del antiguo Makefile y permiten reproducir **exactamente** el BIN instalado. Un enlace limpio sin esos dos objetos conserva el tamaño y las secciones, pero cambia direcciones/códigos y el SHA del BIN; por eso no se eliminan los marcadores. Los encabezados y DSP antiguos, junto con prototipos y WAV, están en el respaldo completo `~/backups/braidforge-repo-cleanup-20261125-7al09_yo/` y en `feature/preset-banks`. El script `tools/braids-arm/build.sh` comprueba el tamaño y el SHA esperados sin acceso a hardware.

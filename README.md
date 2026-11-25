@@ -1,18 +1,30 @@
-# Braidforge
+# BRAIDFORGE Recovery
 
-Firmware experimental para Magpie µBraids, desarrollado a partir del código
-abierto de Mutable Instruments Braids. Incluye snapshots persistentes, una
-interfaz de presets y motores DSP adicionales. Los experimentos que aún no
-forman parte del firmware están separados en
-[`tools/braids-arm/prototypes`](tools/braids-arm/prototypes/).
+Base reproducible de µBraids con presets, SHAPES originales disponibles y EBSM (ID 57). El firmware **Recovery** instalado se ha reconstruido byte a byte; esta rama no incorpora 2XM Industrial, KSTR, PMRF ni Basimilus.
 
-La [documentación de compilación ARM](tools/braids-arm/README.md) describe el
-entorno reproducible. Este repositorio no contiene volcados personales de
-FLASH, calibración ni paquetes de instalación de un módulo concreto. Antes de
-usar firmware en hardware, conserva una copia verificable de su FLASH.
+- BIN Recovery instalado: 99.200 B; SHA-256 `973bd2e1072ac576fed563a1cf804c64e2134f85036ee14251533f203878c656`.
+- FLASH completa del módulo al verificar Recovery: SHA-256 `a1d6aaed23e70a1f645aa1f8b08de7c1b484071c20e9901024e9db239f2fad40`. Incluye calibración y presets personales; no se genera con la compilación.
+- Referencia Git: rama `baseline/braidforge-recovery`, tag `braidforge-recovery-2026-11-25`. La historia anterior permanece en `feature/preset-banks`.
 
-El proyecto original, sus avisos de autoría y sus licencias se conservan a
-continuación.
+## Compilar y verificar
+
+Se necesita ARM GCC 4.8.3 Arduino build 20140228 y el submódulo `stmlib` en el commit registrado. Desde la raíz del repositorio:
+
+```sh
+TOOLCHAIN_PATH=/ruta/al/arm-4.8.3/ sh tools/braids-arm/build.sh
+```
+
+El script solo compila el BIN ARM y comprueba su tamaño y SHA. No programa hardware. Los recursos `braids/resources.cc` y `.h` están versionados y se usan sin regenerarlos. También puede usarse el Dockerfile de `tools/braids-arm/` para obtener el toolchain; los flags exactos, el mapa de memoria y el commit del submódulo figuran en [la referencia de compilación](BRAIDFORGE_RECOVERY_BASELINE.md).
+
+## SHAPES y compatibilidad
+
+Los SHAPES seleccionables conservan sus IDs históricos: 0–15, 18, 24–30, 32–35, 40, 48–49, 52, 54 y 57. Los filtros 17, 19 y 20 están ocultos en SHAPE/RANDOM, pero pueden sonar al cargar snapshots antiguos. Los IDs 16, 21–23, 31, 36–39, 41–46, 50–51, 53, 55–56 y 58–59 no están disponibles; 47 es una ruta interna. Un snapshot con un ID retirado se muestra como `UNAV` y no se redirige a otro DSP. No se ha cambiado el formato persistente, la calibración ni el bootloader.
+
+Los prototipos, WAV, candidatos y registros anteriores están archivados localmente fuera del repositorio en `~/backups/braidforge-repo-cleanup-20261125-7al09_yo/` y en los respaldos privados previos de `~/backups/braidforge-private/`; la rama histórica conserva los archivos que ya estaban versionados. El [informe de base](BRAIDFORGE_BASELINE_AUDIT.md) detalla recursos y dependencias. No se distribuyen aquí ondas privadas de IME ni código privado de Basimilus.
+
+Para estudiar un motor nuevo, crear una rama desde el tag de Recovery: `git switch -c experiment/nombre braidforge-recovery-2026-11-25`. Mantener los IDs, snapshots y sonidos existentes hasta comprobar un enlace y audio reales. Quedan pendientes la aprobación auditiva de BELL, HARM, WTx4 y EBSM, y mediciones físicas de CPU/pila para motores nuevos.
+
+## Créditos y licencia originales
 
 ---
 

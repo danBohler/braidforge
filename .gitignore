@@ -45,3 +45,15 @@ build
 *_BETA.sch
 *_beta.brd
 *_BETA.brd
+
+# Local generated build, debugger and test artifacts
+**/build/
+__pycache__/
+.pytest_cache/
+*.o
+*.d
+*.su
+*.elf
+*.map
+# BIN resources under braids/data stay visible; only generated candidate BINs are ignored.
+tools/braids-arm/candidates/**/*.bin
