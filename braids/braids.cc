@@ -109,6 +109,9 @@ void TIM1_UP_IRQHandler(void) {
   if (!(TIM1->SR & TIM_IT_Update)) {
     return;
   }
+#ifdef BRAIDS_PROFILE_07B5
+  const uint32_t profile_irq_start = profile_07b5::BeginIrq();
+#endif
   TIM1->SR = (uint16_t)~TIM_IT_Update;
   
   if (current_sample == 0) audio_block_tracker.BeginPlaybackBlock();
@@ -152,6 +155,9 @@ void TIM1_UP_IRQHandler(void) {
       }
     }
   }
+#ifdef BRAIDS_PROFILE_07B5
+  profile_07b5::EndIrq(profile_irq_start);
+#endif
 }
 
 }
@@ -312,7 +318,13 @@ void RenderBlock(uint8_t block) {
   uint8_t* sync_buffer = sync_samples[block];
   int16_t* render_buffer = audio_samples[block];
   
+#ifdef BRAIDS_PROFILE_07B5
+  const uint32_t profile_dsp_start = profile_07b5::BeginDsp();
+#endif
   osc.Render(sync_buffer, render_buffer, kBlockSize);
+#ifdef BRAIDS_PROFILE_07B5
+  profile_07b5::EndDsp(profile_dsp_start, static_cast<uint8_t>(osc.shape()));
+#endif
   
   // Copy to DAC buffer with sample rate and bit reduction applied.
   int16_t held_sample = 0;
