@@ -133,7 +133,6 @@ inline bool IsShapeSelectable(uint8_t shape) {
     case MACRO_OSC_SHAPE_TWIN_PEAKS_NOISE:
     case MACRO_OSC_SHAPE_GRANULAR_CLOUD:
     case MACRO_OSC_SHAPE_EBCM:
-    case MACRO_OSC_SHAPE_2XM:
     case MACRO_OSC_SHAPE_PLK2:
     case MACRO_OSC_SHAPE_PMRF:
     case MACRO_OSC_SHAPE_BASIMILUS:

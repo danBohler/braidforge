@@ -58,6 +58,10 @@ void MacroOscillator::Render(
     RenderFmbs(sync, buffer, size);
     return;
   }
+  if (shape_ == MACRO_OSC_SHAPE_2XM) {
+    Render2xm(sync, buffer, size);
+    return;
+  }
   if (shape_ >= MACRO_OSC_SHAPE_EBSL && shape_ <= MACRO_OSC_SHAPE_EBIN) {
     RenderEbmb(sync, buffer, size);
     return;
@@ -82,6 +86,14 @@ void MacroOscillator::RenderFmbs(
   fmbs_.SetPitch(digital_oscillator_.phase_increment_for_pitch(pitch_));
   fmbs_.SetControls(parameter_[0], parameter_[1]);
   fmbs_.Render(buffer, size);
+}
+
+void MacroOscillator::Render2xm(
+    const uint8_t*, int16_t* buffer, size_t size) {
+  vintage_2xm_.SetControls(parameter_[0], parameter_[1]);
+  vintage_2xm_.SetPitch(
+      digital_oscillator_.phase_increment_for_pitch(pitch_));
+  vintage_2xm_.Render(buffer, size);
 }
 
 void MacroOscillator::RenderEbmb(
