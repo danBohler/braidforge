@@ -291,6 +291,10 @@ class DigitalOscillator {
   // PLK2 uses the upper half of the existing comb allocation.  The three
   // original PLUK lines occupy the lower half and are never overwritten.
   inline int16_t* plk2_shared_delay() { return delay_lines_.comb + 4096; }
+  inline int16_t* string_shared_delay() { return delay_lines_.comb + 4096; }
+  inline uint32_t string_period_q8_for_pitch(int16_t pitch) {
+    return ComputeDelay(pitch) >> 9;
+  }
 
   // PLK2 bypasses DigitalOscillator::Render.  Force the next digital SHAPE to
   // initialize its state rather than resuming an old voice after PLK2.

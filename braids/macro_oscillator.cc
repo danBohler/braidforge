@@ -62,6 +62,12 @@ void MacroOscillator::Render(
     Render2xm(sync, buffer, size);
     return;
   }
+  if (shape_ == MACRO_OSC_SHAPE_PLK2) {
+    string_q15_.SetControls(23592, parameter_[0], parameter_[1]);
+    string_q15_.SetPitch(digital_oscillator_.string_period_q8_for_pitch(pitch_));
+    string_q15_.Render96(buffer, size);
+    return;
+  }
   if (shape_ >= MACRO_OSC_SHAPE_EBSL && shape_ <= MACRO_OSC_SHAPE_EBIN) {
     RenderEbmb(sync, buffer, size);
     return;

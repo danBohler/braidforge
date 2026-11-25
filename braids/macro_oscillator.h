@@ -39,6 +39,7 @@
 #include "braids/settings.h"
 #include "braids/new_oscillators.h"
 #include "braids/vintage_2xm.h"
+#include "braids/string_q15.h"
 #include "tools/braids-arm/prototypes/ebmb_dsp.h"
 #include "tools/braids-arm/prototypes/ebmb_sample_engine.h"
 
@@ -60,6 +61,7 @@ class MacroOscillator {
     analog_oscillator_[1].Init();
     analog_oscillator_[2].Init();
     digital_oscillator_.Init();
+    string_q15_.Init(digital_oscillator_.string_shared_delay());
     inhr_.Init();
     fmbs_.Init();
     vintage_2xm_.Init();
@@ -72,7 +74,11 @@ class MacroOscillator {
   
   inline void set_shape(MacroOscillatorShape shape) {
     if (shape != shape_) {
+      if (shape_ == MACRO_OSC_SHAPE_PLK2)
+        digital_oscillator_.invalidate_after_plk2();
       digital_oscillator_.Strike();
+      if (shape == MACRO_OSC_SHAPE_PLK2)
+        string_q15_.Init(digital_oscillator_.string_shared_delay());
       if (shape == MACRO_OSC_SHAPE_INHR) inhr_.Trigger();
       if (shape == MACRO_OSC_SHAPE_FMBS) fmbs_.Trigger();
       if (shape == MACRO_OSC_SHAPE_2XM) vintage_2xm_.Init();
@@ -112,6 +118,8 @@ class MacroOscillator {
     if (shape_ >= MACRO_OSC_SHAPE_EBSL &&
         shape_ <= MACRO_OSC_SHAPE_EBIN) ebmb_.Trigger();
     if (shape_ == MACRO_OSC_SHAPE_EBSM) ebsm_.Trigger();
+    if (shape_ == MACRO_OSC_SHAPE_PLK2)
+      string_q15_.Trigger(digital_oscillator_.string_period_q8_for_pitch(pitch_));
   }
   
   void Render(const uint8_t* sync_buffer, int16_t* buffer, size_t size);
@@ -146,6 +154,7 @@ class MacroOscillator {
   InhrDsp inhr_;
   FmbsDsp fmbs_;
   Vintage2xmDsp vintage_2xm_;
+  braidforge_private::StringQ15 string_q15_;
   braids_prototype::EbmbDsp ebmb_;
   braids_sample_prototype::EbmbSampleEngine ebsm_;
   

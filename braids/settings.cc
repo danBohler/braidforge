@@ -373,7 +373,7 @@ const char* const algo_values[] = {
     "INHR",
     "FMBS",
     "2XM ",
-    "PLK2",
+    "KSTR",
     "EBSL",
     "EBCM",
     "EBIN",
