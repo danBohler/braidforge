@@ -381,7 +381,7 @@ const char* const algo_values[] = {
     "PKMT",
     "EBSM",
     "UNAV",  // Reserved 58
-    "UNAV",  // Reserved 59
+    "BASM",  // Experimental Basimilus Metal, ID 59
 };
 
 const char* const bits_values[] = {

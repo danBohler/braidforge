@@ -50,6 +50,12 @@ void MacroOscillator::Render(
     memset(buffer, 0, size * sizeof(*buffer));
     return;
   }
+  if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) {
+    Basm()->RenderFixed(pitch_, parameter_[0], parameter_[1],
+        basm_trigger_pending_, buffer, size);
+    basm_trigger_pending_ = false;
+    return;
+  }
   if (shape_ == MACRO_OSC_SHAPE_INHR) {
     RenderInhr(sync, buffer, size);
     return;

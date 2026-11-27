@@ -40,6 +40,8 @@
 #include "braids/new_oscillators.h"
 #include "braids/vintage_2xm.h"
 #include "braids/string_q15.h"
+#include "braids/basimilus_engine.h"
+#include <new>
 #include "tools/braids-arm/prototypes/ebmb_dsp.h"
 #include "tools/braids-arm/prototypes/ebmb_sample_engine.h"
 
@@ -67,6 +69,7 @@ class MacroOscillator {
     vintage_2xm_.Init();
     ebmb_.Init();
     ebsm_.Init();
+    basm_trigger_pending_ = false;
     lp_state_ = 0;
     previous_parameter_[0] = 0;
     previous_parameter_[1] = 0;
@@ -74,6 +77,10 @@ class MacroOscillator {
   
   inline void set_shape(MacroOscillatorShape shape) {
     if (shape != shape_) {
+      if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) {
+        Basm()->~BasimilusEngine();
+        digital_oscillator_.Init();
+      }
       if (shape_ == MACRO_OSC_SHAPE_PLK2)
         digital_oscillator_.invalidate_after_plk2();
       digital_oscillator_.Strike();
@@ -90,6 +97,11 @@ class MacroOscillator {
         ebmb_.Trigger();
       }
       if (shape == MACRO_OSC_SHAPE_EBSM) ebsm_.Trigger();
+      if (shape == MACRO_OSC_SHAPE_BASIMILUS) {
+        new (digital_oscillator_.string_shared_delay()) plaits::BasimilusEngine();
+        Basm()->Init();
+        basm_trigger_pending_ = true;
+      }
     }
     shape_ = shape;
   }
@@ -118,6 +130,7 @@ class MacroOscillator {
     if (shape_ >= MACRO_OSC_SHAPE_EBSL &&
         shape_ <= MACRO_OSC_SHAPE_EBIN) ebmb_.Trigger();
     if (shape_ == MACRO_OSC_SHAPE_EBSM) ebsm_.Trigger();
+    if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) basm_trigger_pending_ = true;
     if (shape_ == MACRO_OSC_SHAPE_PLK2)
       string_q15_.Trigger(digital_oscillator_.string_period_q8_for_pitch(pitch_));
   }
@@ -125,6 +138,11 @@ class MacroOscillator {
   void Render(const uint8_t* sync_buffer, int16_t* buffer, size_t size);
   
  private:
+  plaits::BasimilusEngine* Basm() {
+    return reinterpret_cast<plaits::BasimilusEngine*>(digital_oscillator_.string_shared_delay());
+  }
+  bool basm_trigger_pending_;
+  typedef char BasmArenaFits[(sizeof(plaits::BasimilusEngine) <= 8192) ? 1 : -1];
   void RenderCSaw(const uint8_t*, int16_t*, size_t);
   void RenderMorph(const uint8_t*, int16_t*, size_t);
   void RenderSawSquare(const uint8_t*, int16_t*, size_t);

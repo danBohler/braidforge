@@ -381,7 +381,7 @@ class DigitalOscillator {
   Excitation pulse_[4];
   Svf svf_[3];
   
-  union {
+  union __attribute__((aligned(4))) {
     int16_t comb[kCombDelayLength];
     int16_t ks[1025 * 4];
     struct {

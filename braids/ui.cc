@@ -70,9 +70,9 @@ uint8_t StepSelectableShape(uint8_t shape, int16_t increment) {
     do {
       candidate += direction;
     } while (candidate >= 0 &&
-             candidate <= MACRO_OSC_SHAPE_EBSM &&
+             candidate < MACRO_OSC_SHAPE_LAST &&
              !IsShapeSelectable(static_cast<uint8_t>(candidate)));
-    if (candidate < 0 || candidate > MACRO_OSC_SHAPE_EBSM) break;
+    if (candidate < 0 || candidate >= MACRO_OSC_SHAPE_LAST) break;
     shape = static_cast<uint8_t>(candidate);
   }
   return shape;
@@ -296,7 +296,7 @@ void Ui::GenerateRandom() {
   uint8_t shape = active->shape;
   if (random_mode_ == 1) {
     uint8_t count = 0;
-    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_EBSM; ++id) {
+    for (uint8_t id = 0; id < MACRO_OSC_SHAPE_LAST; ++id) {
       if (IsShapeSelectable(id)) ++count;
     }
     if (count == 0) {
@@ -304,7 +304,7 @@ void Ui::GenerateRandom() {
       return;
     }
     uint8_t index = NextRandomWord() % count;
-    for (uint8_t id = 0; id <= MACRO_OSC_SHAPE_EBSM; ++id) {
+    for (uint8_t id = 0; id < MACRO_OSC_SHAPE_LAST; ++id) {
       if (IsShapeSelectable(id)) {
         if (index == 0) {
           shape = id;
