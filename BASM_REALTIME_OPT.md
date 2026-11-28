@@ -1,5 +1,9 @@
 # BRAIDFORGE BASM — evaluación musical y tiempo real
 
+> **Checkpoint vigente, 28/11/2026:** véase [`BRAIDFORGE_STATUS.md`](BRAIDFORGE_STATUS.md).
+> La sección histórica de abajo describe la revisión de tiempo real anterior a
+> Extended Sustain; no describe el BIN actualmente instalado.
+
 ## Estado del 27/11/2026
 
 Motor BASM, ID 59, con seis operadores. Se conserva KSTR 51, 2XM 50, EBSM 57 y los demás SHAPES. PMRF 58 permanece no disponible. El selector llega a BASM omitiendo 58; snapshots e IDs no se renumeran.
@@ -40,3 +44,28 @@ La instalación diagnóstica se verificó mediante dos lecturas completas: SHA-2
 Fuentes completos normales y diagnósticos, BIN/ELF/MAP, WAV A/B, scripts, informes, lecturas FLASH y Option Bytes se conservan fuera de Git en el respaldo privado `basm-realtime-opt-20261127`, con copia completa adicional `basm-consolidation-20261127T224704Z`. El informe físico está en `install-20261127T223029Z/PHYSICAL_VALIDATION_REPORT.md` dentro del primer respaldo.
 
 **Uso exclusivamente personal.** BASM deriva de la reconstrucción Iteritas de firmware cerrado de Noise Engineering; no se ha comprobado permiso de redistribución y no se atribuye a este motor la licencia MIT de Mutable Instruments. El usuario confirma que el remoto `personal` es privado. No publicar estos derivados, sus binarios ni recursos IME. Artefactos, instaladores locales, material original Iteritas y respaldos permanecen fuera del árbol operativo.
+
+## Addendum: Extended Sustain instalado
+
+La candidata Extended Sustain descrita y enlazada en el archivo privado
+`/home/bohler/backups/braidforge-private/basm-extended-sustain-20261128/`
+se instaló y verificó el 28/11/2026. BIN: 108.664 B,
+SHA-256 `fb0b2c6f740311aa9928077f993e747804d2162e12851246aeffcd8f37686b22`.
+ELF SHA-256 `b4bf26e30d1ce3fc444b1c07a203acabe7c79f62a06a32f1a5cdcb44277754bc`;
+MAP SHA-256 `9d68496de8bbaa9f537b704a460138d1d1dd47e0a651e8bc0511dbd8bef5d690`.
+El informe y los artefactos completos permanecen en ese respaldo privado; los
+binarios, volcados de FLASH y registros del módulo no se incorporan a Git.
+
+El estado aprobado por el usuario conserva seis operadores, TIMBRE y folding,
+decay mínimo nominal de 275 ms y release nominal de 250 ms. COLOR máximo sostiene
+la nota mientras BASM recibe el nivel GATE activo. La investigación física aclaró
+que la prueba que parecía fallar tenía conectado solo CV/V-OCT: TRIG es un evento
+y no mantiene el gate. Para sustain, conectar el gate mantenido del secuenciador a
+GATE del módulo. No se cambió el DSP para esa incidencia.
+
+La instalación se verificó con dos lecturas completas; SHA de FLASH y copias de
+hardware están únicamente en el informe privado. La ventana temporizada se detuvo
+por petición del usuario; no se afirma una validación formal de peor caso DWT,
+underruns o pila para esta imagen normal. SRAM libre informada: 544 B; FLASH libre
+por linker: 1.928 B (904 B antes de la página protegida 123). No hubo recompilación
+para este checkpoint.

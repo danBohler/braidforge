@@ -312,6 +312,10 @@ void RenderBlock(uint8_t block) {
   uint8_t* sync_buffer = sync_samples[block];
   int16_t* render_buffer = audio_samples[block];
   
+  // BASM alone needs the continuous physical gate level (block resolution).
+  // Read() does not consume edges or change the global TRIG/delay handling.
+  if (osc.needs_basm_gate())
+    osc.set_basm_gate(gate_input.Read());
   osc.Render(sync_buffer, render_buffer, kBlockSize);
   
   // Copy to DAC buffer with sample rate and bit reduction applied.

@@ -135,6 +135,11 @@ class MacroOscillator {
       string_q15_.Trigger(digital_oscillator_.string_period_q8_for_pitch(pitch_));
   }
   
+  // Reads no GPIO and changes no shared trigger policy; other shapes untouched.
+  inline bool needs_basm_gate() const { return shape_ == MACRO_OSC_SHAPE_BASIMILUS; }
+  inline void set_basm_gate(bool high) {
+    if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) Basm()->set_gate(high);
+  }
   void Render(const uint8_t* sync_buffer, int16_t* buffer, size_t size);
   
  private:

@@ -7,7 +7,7 @@
 #define BASM_ARITH_SINE 3
 #endif
 #ifndef BASM_MIN_DECAY_MS
-#define BASM_MIN_DECAY_MS 70
+#define BASM_MIN_DECAY_MS 275
 #endif
 namespace plaits { namespace {
 const int32_t kOne=0x1000000;
@@ -17,6 +17,7 @@ enum { kDirty=0,kTrigger=1,kPitch=3,kTimbre=4,kColor=5,kMetal=6,
  kAntiFade=18,kLastOutput=19,kAntiOrigin=20,kNorm=21,kBodyMs=22,kPitchOffset=23,
  kNoiseEnv=29,kNoiseRate=30,kRatio=50,kRate48=56,kBaseInc=62,kMaxInc=63,
  kPhase=71,kWeightSum=77,kPitchRate48=78,kRatesValid=79,
+ kGate=90,kOldGate=91,kSustainTarget=92,kReleasing=93,kEnvelopeBias=94,kNoiseBias=100,
  kPeriodRate=105,kFmRatio=111,kSubtick=117,kWaveSegment=118,kWaveMorph=119,
  kTonalShift=120,kPrevious=121,kNext=122,kWet=123,kOldT=124,kOldC=125,kDrive=126 };
 inline int32_t Mul24(int32_t a,int32_t b){return static_cast<int32_t>((static_cast<int64_t>(a)*b)>>24);}
@@ -66,6 +67,7 @@ uint32_t Increment(int16_t pitch){
 }
 // Q16 envelope and pole. Product plus ceil bias fits unsigned 32 bits.
 inline uint32_t Decay(uint32_t a,uint32_t rate){return a-((a*rate+65535u)>>16);}
+
 }
 void BasimilusEngine::Init(void*){Reset();}
 void BasimilusEngine::Reset(){
@@ -80,6 +82,15 @@ void BasimilusEngine::Parametros(){
  if(!(dirty||trigger))return;
  const bool tc=dirty&6, t_changed=dirty&2,c_changed=dirty&4;
  const int32_t t=e_[kTimbre],c=e_[kColor];
+ if(trigger||e_[kGate])e_[kReleasing]=0;
+ else if((dirty&8)&&e_[kSustainTarget])e_[kReleasing]=1;
+ if(c_changed||(dirty&8)){
+  // 0..65% remains percussive. Smoothstep floor from 65% to full sustain.
+  const int32_t u=Clip(((c-21299)*32767)/11468);
+  const int32_t u2=(u*u)>>15;
+  const int32_t mix=c==32767?32767:(u2*(98301-2*u))>>15;
+  e_[kSustainTarget]=e_[kGate]?(mix==32767?65535:mix*2):0;
+ }
  if(t_changed){
   const int32_t metal=Clip((t-24576)*4),richness=Clip(t*2-8192);
   const int32_t spread=Clip((t-16384)*2);e_[kMetal]=metal;
@@ -140,14 +151,26 @@ void BasimilusEngine::Parametros(){
  const int shift=old_shift==2?(band>limit+limit/10?1:2):
      old_shift==1?(band<limit-limit/10?2:1):(band<=limit?2:1);
  e_[kTonalShift]=shift;
- if(tc||old_shift!=shift){
+ if(tc||(dirty&8)||trigger||old_shift!=shift){
   e_[kPitchRate]=e_[kPitchRate48]<<shift;
   for(int k=0;k<6;++k){
-   const int32_t r=op_[k].rate48,r2=2*r-Mul24(r,r);
+   const uint32_t factor=32768u+k*(4096u+((32767-t)>>2));
+   // Release T60 250 ms after leaving a held gate in the sustain region.
+   const int32_t r=e_[kReleasing]?(9657u*factor)>>15:op_[k].rate48;
+   const int32_t r2=2*r-Mul24(r,r);
    const int32_t rate=shift==2?2*r2-Mul24(r2,r2):r2;
-   op_[k].rate=std::max<int32_t>(1,std::min<int32_t>(65535,(rate+128)>>8));
+   uint32_t q=std::max<int32_t>(1,std::min<int32_t>(65535,(rate+128)>>8));
+   const uint32_t target=e_[kSustainTarget];
+   // Blend the one-shot pole towards Iteritas' 5 ms amplitude settling pole.
+   // Cache the source term: held envelopes cost only one extra load/add.
+   const int32_t rise=shift==2?1088:545;
+   q+=((rise-static_cast<int32_t>(q))*static_cast<int32_t>(target))>>16;
+   op_[k].rate=q;
+   e_[kEnvelopeBias+k]=(target*q+65535u)>>16;
   }
  }
+ if(c_changed||(dirty&8))
+  e_[kNoiseBias]=((e_[kSustainTarget]>>1)*e_[kNoiseRate]+32767)>>15;
  if(e_[kSubtick]>=(1<<shift))e_[kSubtick]&=(1<<shift)-1;
  if(trigger){
   e_[kAntiOrigin]=e_[kLastOutput];e_[kAntiFade]=32767;
@@ -162,6 +185,7 @@ void BasimilusEngine::PrepareNative(){
 }
 __attribute__((always_inline)) inline int32_t BasimilusEngine::Muestra(){
  e_[kNoiseEnv]-=(e_[kNoiseEnv]*e_[kNoiseRate]+32767)>>15;
+ e_[kNoiseEnv]+=e_[kNoiseBias];
  int32_t noise=0;
  if(e_[kNoiseWeight] && e_[kNoiseEnv]){
   if(e_[kNoiseCount]<=0){
@@ -172,6 +196,7 @@ __attribute__((always_inline)) inline int32_t BasimilusEngine::Muestra(){
   --e_[kNoiseCount];noise=(e_[kNoiseValue]*((e_[kNoiseEnv]*e_[kNoiseWeight])>>15))>>15;
  }
  const int shift=e_[kTonalShift];int32_t tonal;
+ const int32_t* envelope_bias=e_+kEnvelopeBias;
  if(!e_[kSubtick]){
   e_[kPrevious]=e_[kNext];
   const int32_t pitch_delta=(e_[kPitchEnv]*e_[kPitchRate]+32767)>>15;
@@ -181,7 +206,7 @@ __attribute__((always_inline)) inline int32_t BasimilusEngine::Muestra(){
   const int segment=e_[kWaveSegment],morph=e_[kWaveMorph];
   if(!e_[kMetal]){
    for(Operator* op=op_;op!=op_+6;++op){
-    const uint32_t amp=Decay(op->envelope,op->rate);op->envelope=amp;
+    const uint32_t amp=Decay(op->envelope,op->rate)+*envelope_bias++;op->envelope=amp;
     const uint32_t phase=op->phase;
     if(op->weight && amp>=2u){const int32_t v=(Osc(segment,phase+offset,morph)*static_cast<int32_t>(amp>>1))>>15;sum+=(v*op->weight)>>15;}
     op->phase=(phase+(op->increment<<shift))&0xffffffu;
@@ -189,7 +214,7 @@ __attribute__((always_inline)) inline int32_t BasimilusEngine::Muestra(){
   }else{
    const int32_t metal=e_[kMetal];int32_t mod=(noise*metal)>>15;
    for(Operator* op=op_;op!=op_+6;++op){
-    const uint32_t amp=Decay(op->envelope,op->rate);op->envelope=amp;
+    const uint32_t amp=Decay(op->envelope,op->rate)+*envelope_bias++;op->envelope=amp;
     const uint32_t phase=op->phase;
     const int32_t v=amp>=2u?(Osc(segment,phase+offset,morph)*static_cast<int32_t>(amp>>1))>>15:0;
     sum+=(v*op->weight)>>15;
@@ -233,7 +258,8 @@ void BasimilusEngine::RenderFixed(int16_t pitch, uint16_t timbre,
     else if (dc < -1024) color = old_c - 1024;
   }
   pitch=std::max<int16_t>(0,std::min<int16_t>(16383,pitch));
-  const uint32_t dirty=(first_||pitch!=e_[kPitch]?1:0)|(first_||timbre!=old_t?2:0)|(first_||color!=old_c?4:0);
+  const uint32_t dirty=(first_||pitch!=e_[kPitch]?1:0)|(first_||timbre!=old_t?2:0)|(first_||color!=old_c?4:0)|(e_[kGate]!=e_[kOldGate]?8:0);
+  e_[kOldGate]=e_[kGate];
   e_[kPitch]=std::max<int32_t>(0,std::min<int32_t>(16383,static_cast<int>(pitch)));
   e_[kTimbre]=timbre;e_[kColor]=color;
   e_[kOldT]=timbre;e_[kOldC]=color;e_[kDirty]=dirty;

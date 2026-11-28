@@ -9,6 +9,8 @@ class BasimilusEngine {
  public:
   void Init(void* unused = NULL);
   void Reset();
+  // BASM-only continuous level; independent of the articulation event.
+  void set_gate(bool high) { e_[90] = high ? 1 : 0; }
   void RenderFixed(int16_t pitch, uint16_t timbre, uint16_t color,
       bool trigger, int16_t* out, size_t size);
  private:

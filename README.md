@@ -1,5 +1,7 @@
 # BRAIDFORGE Recovery
 
+Estado actual de desarrollo y roadmap: [BRAIDFORGE_STATUS.md](BRAIDFORGE_STATUS.md).
+
 Base reproducible de µBraids con presets, SHAPES originales disponibles y EBSM (ID 57). El firmware **Recovery** instalado se ha reconstruido byte a byte; esta rama no incorpora 2XM Industrial, KSTR, PMRF ni Basimilus.
 
 - BIN Recovery instalado: 99.200 B; SHA-256 `973bd2e1072ac576fed563a1cf804c64e2134f85036ee14251533f203878c656`.
