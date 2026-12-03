@@ -1,3 +1,4 @@
+#include "braids/cursus_engine.h"
 // Copyright 2012 Emilie Gillet.
 //
 // Author: Emilie Gillet (emilie.o.gillet@gmail.com)
@@ -149,12 +150,18 @@ void Ui::PrintSlot(uint8_t slot, bool dirty, bool empty) {
     display_.Print("ERR ");
     return;
   }
-  char text[5] = "P01 ";
+  char text[5] = "PR01";
   const uint8_t number = slot + 1;
-  if (empty) text[0] = 'E';
-  text[1] = '0' + number / 10;
-  text[2] = '0' + number % 10;
-  if (dirty) text[3] = '*';
+  if (empty) {
+    text[0] = 'E';
+    text[1] = '0' + number / 10;
+    text[2] = '0' + number % 10;
+    text[3] = ' ';
+  } else {
+    text[2] = '0' + number / 10;
+    text[3] = '0' + number % 10;
+  }
+  (void)dirty;
   display_.Print(text);
 }
 
@@ -328,9 +335,18 @@ void Ui::GenerateRandom() {
 
 void Ui::RefreshDisplay() {
   switch (mode_) {
-    case MODE_PRESET_RANDOM:
-      display_.Print(random_mode_ == 0 ? "TCOL" : "ALL ");
+    case MODE_PRESET_RANDOM: {
+      const uint32_t elapsed = system_clock.milliseconds() - display_epoch_;
+      if (((elapsed / 1000) & 1) == 0) {
+        display_.Print(random_mode_ == 0 ? "RONE" : "RALL");
+      } else {
+        const uint8_t shape = snapshot_engine.shape_or(settings.shape());
+        display_.Print(IsShapePlayable(shape)
+            ? settings.metadata(SETTING_OSCILLATOR_SHAPE).strings[shape]
+            : "UNAV");
+      }
       break;
+    }
     case MODE_PRESET_SAVE_CONFIRM:
       display_.Print(confirm_yes_ ? "YES " : "NO  ");
       break;
@@ -358,10 +374,10 @@ void Ui::RefreshDisplay() {
 
     case MODE_PRESET_CAROUSEL:
       if (carousel_index_ == 0) {
-        display_.Print("PSET");
+        display_.Print("PRST");
       } else {
         const char* const labels[] = {
-          "    ", "SHAP", "SAVE", "SET "
+          "    ", "SHAP", "SAVE", "PREF"
         };
         display_.Print(labels[carousel_index_]);
       }
@@ -433,7 +449,7 @@ void Ui::RefreshDisplay() {
     
     case MODE_EDIT:
       {
-        uint8_t value = settings.GetValue(setting_);
+        uint8_t value = setting_ == SETTING_CURSUS_MODE ? cursus_mode : settings.GetValue(setting_);
         if (setting_ == SETTING_OSCILLATOR_SHAPE &&
             snapshot_engine.has_active_snapshot()) {
           value = snapshot_engine.active_snapshot()->shape;
@@ -709,7 +725,7 @@ void Ui::OnClick() {
       break;
       
     case MODE_MENU:
-      if (setting_ <= SETTING_LAST_EDITABLE_SETTING) {
+      if ((setting_ <= SETTING_LAST_EDITABLE_SETTING || setting_ == SETTING_CURSUS_MODE)) {
         mode_ = MODE_EDIT;
       } else if (setting_ == SETTING_VERSION) {
         mode_ = MODE_PRESET_CAROUSEL;
@@ -799,7 +815,7 @@ void Ui::OnIncrement(const Event& e) {
 
     case MODE_EDIT:
       {
-        int16_t value = settings.GetValue(setting_);
+        int16_t value = setting_ == SETTING_CURSUS_MODE ? cursus_mode : settings.GetValue(setting_);
         if (setting_ == SETTING_OSCILLATOR_SHAPE &&
             snapshot_engine.has_active_snapshot()) {
           value = snapshot_engine.active_snapshot()->shape;
@@ -812,7 +828,8 @@ void Ui::OnIncrement(const Event& e) {
              snapshot_engine.selected_empty())) {
           EditShape(value);
         } else {
-          settings.SetValue(setting_, value);
+          if (setting_ == SETTING_CURSUS_MODE) cursus_mode = value;
+          else settings.SetValue(setting_, value);
           if (setting_ == SETTING_TRIG_DELAY) {
             trigger_delay_for_audio_.Publish(static_cast<uint8_t>(value));
           }

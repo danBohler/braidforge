@@ -1,85 +1,60 @@
-# BRAIDFORGE Recovery
+# BRAIDFORGE 1.0
 
-Estado actual de desarrollo y roadmap: [BRAIDFORGE_STATUS.md](BRAIDFORGE_STATUS.md).
+**An experimental firmware for the Braids and µBraids family, shaped for industrial rhythm, percussion and exploratory synthesis.**
 
-Base reproducible de µBraids con presets, SHAPES originales disponibles y EBSM (ID 57). El firmware **Recovery** instalado se ha reconstruido byte a byte; esta rama no incorpora 2XM Industrial, KSTR, PMRF ni Basimilus.
+BRAIDFORGE keeps the familiar Braids oscillator workflow and stable shape IDs while adding a small set of purpose-built digital voices and selected changes to existing algorithms. Its sound ranges from bass weight and tuned impact to inharmonic resonance, spectral motion, noise and aggressive waveshaping. The engines are described by their actual signal paths; names of commercial instruments are not claims of exact emulation or affiliation.
 
-- BIN Recovery instalado: 99.200 B; SHA-256 `973bd2e1072ac576fed563a1cf804c64e2134f85036ee14251533f203878c656`.
-- FLASH completa del módulo al verificar Recovery: SHA-256 `a1d6aaed23e70a1f645aa1f8b08de7c1b484071c20e9901024e9db239f2fad40`. Incluye calibración y presets personales; no se genera con la compilación.
-- Referencia Git: rama `baseline/braidforge-recovery`, tag `braidforge-recovery-2026-11-25`. La historia anterior permanece en `feature/preset-banks`.
+> This repository is a private project. See [Third-party notices](THIRD_PARTY_NOTICES.md) for source and sample provenance and the restrictions recorded with the supplied Iteritas reconstruction handoff.
 
-## Compilar y verificar
+## What is in 1.0
 
-Se necesita ARM GCC 4.8.3 Arduino build 20140228 y el submódulo `stmlib` en el commit registrado. Desde la raíz del repositorio:
+- 31 selectable shapes with stable IDs; unavailable IDs are not renumbered and are not silently redirected.
+- New BRAIDFORGE voices: **INHR**, **FMBS**, **2XM**, **KSTR**, **EBSM**, **BASM** and **CURS**.
+- Approved ZDRV ring-modulation treatment and a four-character interface for shape, preset and preference menus.
+- 64 snapshot slots shown as `PR01`–`PR64`, plus `RONE` and `RALL` randomization.
+- The inherited analog and digital Braids oscillator families that remain available in this build.
 
-```sh
-TOOLCHAIN_PATH=/ruta/al/arm-4.8.3/ sh tools/braids-arm/build.sh
-```
+The firmware is built for a 96 kHz audio timer in 24-sample blocks on the tested STM32F103-based µBraids. The firmware image is 108,000 bytes. It is not a general-purpose firmware for every Braids-family board; see [hardware compatibility](HARDWARE_COMPATIBILITY.md).
 
-El script solo compila el BIN ARM y comprueba su tamaño y SHA. No programa hardware. Los recursos `braids/resources.cc` y `.h` están versionados y se usan sin regenerarlos. También puede usarse el Dockerfile de `tools/braids-arm/` para obtener el toolchain; los flags exactos, el mapa de memoria y el commit del submódulo figuran en [la referencia de compilación](BRAIDFORGE_RECOVERY_BASELINE.md).
+## Sound and engines
 
-## SHAPES y compatibilidad
+BRAIDFORGE combines additive and FM voices, tuned digital strings, sample-based articulation, spectral table synthesis and resonant phase-distortion. The new engines are independent designs or adaptations of documented DSP ideas; BRAIDFORGE does not claim that they reproduce commercial instruments exactly. See the complete ID, availability and control catalogue in [SHAPES.md](SHAPES.md).
 
-Los SHAPES seleccionables conservan sus IDs históricos: 0–15, 18, 24–30, 32–35, 40, 48–49, 52, 54 y 57. Los filtros 17, 19 y 20 están ocultos en SHAPE/RANDOM, pero pueden sonar al cargar snapshots antiguos. Los IDs 16, 21–23, 31, 36–39, 41–46, 50–51, 53, 55–56 y 58–59 no están disponibles; 47 es una ruta interna. Un snapshot con un ID retirado se muestra como `UNAV` y no se redirige a otro DSP. No se ha cambiado el formato persistente, la calibración ni el bootloader.
+## Controls and workflow
 
-Los prototipos, WAV, candidatos y registros anteriores están archivados localmente fuera del repositorio en `~/backups/braidforge-repo-cleanup-20261125-7al09_yo/` y en los respaldos privados previos de `~/backups/braidforge-private/`; la rama histórica conserva los archivos que ya estaban versionados. El [informe de base](BRAIDFORGE_BASELINE_AUDIT.md) detalla recursos y dependencias. No se distribuyen aquí ondas privadas de IME ni código privado de Basimilus.
+The encoder opens the four-item carousel: `PRST`, `SHAP`, `SAVE`, `PREF`. Shape-specific TIMBRE and COLOR mappings are documented individually. The user guide covers encoder gestures, presets, CV, TRIG and the limits of preference persistence. The 64 snapshot slots store a shape, its two macro values and a short name; selecting a snapshot does not rewrite the global shape setting.
 
-Para estudiar un motor nuevo, crear una rama desde el tag de Recovery: `git switch -c experiment/nombre braidforge-recovery-2026-11-25`. Mantener los IDs, snapshots y sonidos existentes hasta comprobar un enlace y audio reales. Quedan pendientes la aprobación auditiva de BELL, HARM, WTx4 y EBSM, y mediciones físicas de CPU/pila para motores nuevos.
+## Documentation
 
-## Créditos y licencia originales
+- [User guide](USER_GUIDE.md)
+- [Shape catalogue](SHAPES.md)
+- [Architecture](ARCHITECTURE.md)
+- [Build from source](BUILD.md)
+- [Installation and recovery](INSTALLATION.md)
+- [Hardware compatibility](HARDWARE_COMPATIBILITY.md)
+- [Known issues and limits](KNOWN_ISSUES.md)
+- [Change log](CHANGELOG.md)
+- [Roadmap](ROADMAP.md)
+- [Contribution and maintenance rules](CONTRIBUTING.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [1.0 build manifest](BRAIDFORGE_1_0_MANIFEST.json)
 
----
+## Build and installation
 
-Mutable Instruments' Eurorack Modules.
+Use the pinned ARM GCC 4.8.3 toolchain and the repository's clean, hash-checking script. The script writes its build products to an explicit directory outside the checkout and does not upload firmware. Follow [BUILD.md](BUILD.md) and [INSTALLATION.md](INSTALLATION.md); do not use the inherited revision-specific installers.
 
-* [Beads](http://mutable-instruments.net/modules/beads): Texture synthesizer (1).
-* [Blades](http://mutable-instruments.net/modules/blades): Dual multimode filter.
-* [Blinds](http://mutable-instruments.net/modules/blinds): Quad VC-polarizer.
-* [Braids](http://mutable-instruments.net/modules/braids): Macro-oscillator.
-* [Branches](http://mutable-instruments.net/modules/branches): Dual Bernoulli gate.
-* [Clouds](http://mutable-instruments.net/modules/clouds): Texture synthesizer.
-* [Ears](http://mutable-instruments.net/modules/ears): Contact microphone.
-* [Edges](http://mutable-instruments.net/modules/edges): Quad chiptune digital oscillator.
-* [Elements](http://mutable-instruments.net/modules/elements): Modal synthesizer.
-* [Frames](http://mutable-instruments.net/modules/frames): Keyframer/mixer.
-* [Grids](http://mutable-instruments.net/modules/grids): Topographic drum sequencer.
-* [Kinks](http://mutable-instruments.net/modules/kinks): Utility module - rectifier, analog logic, S&H, noise.
-* [Links](http://mutable-instruments.net/modules/links): Utility module - buffer, mixer.
-* [Marbles](http://mutable-instruments.net/modules/marbles): Random sampler.
-* [Peaks](http://mutable-instruments.net/modules/peaks): Dual trigger converter.
-* [Plaits](http://mutable-instruments.net/modules/plaits): Macro oscillator.
-* [Rings](http://mutable-instruments.net/modules/rings): Resonator.
-* [Ripples](http://mutable-instruments.net/modules/ripples): Liquid 2-pole BP, 2-pole LP and 4-pole LP filter.
-* [Shades](http://mutable-instruments.net/modules/shades): Triple attenuverter.
-* [Shelves](http://mutable-instruments.net/modules/shelves): EQ filter.
-* [Stages](http://mutable-instruments.net/modules/stages): Segment generator.
-* [Streams](http://mutable-instruments.net/modules/streams): Dual dynamics gate.
-* [Tides](http://mutable-instruments.net/modules/tides): Tidal modulator.
-* [Veils](http://mutable-instruments.net/modules/veils): Quad VCA.
-* [Volts](http://mutable-instruments.net/modules/volts): +5V power module.
-* [Warps](http://mutable-instruments.net/modules/warps): Meta-modulator.
-* [Yarns](http://mutable-instruments.net/modules/yarns): MIDI interface.
+## Status
 
-(1) Code provided as is, builds on a Desktop platform but not verified to build and run on a module. Install at your own risks.
+BRAIDFORGE 1.0 is the user-approved musical baseline and has been installed and auditioned on the hardware documented in [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md). The build has been reproduced byte-for-byte from the consolidated source snapshot. No formal worst-case execution-time guarantee is claimed.
 
-License
-=======
+## Credits
 
-Code (AVR projects): GPL3.0.
+BRAIDFORGE is based on the Mutable Instruments Braids firmware and stmlib. Their authorship notices and the ST peripheral-library notice remain with the source. Additional engine and audio-resource provenance is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). BRAIDFORGE is an independent community project and is not presented as an official Mutable Instruments product.
 
-Code (STM32F projects): MIT license.
+## Media
 
-Hardware: cc-by-sa-3.0
+- **Product photograph:** reserved for an approved image.
+- **BRAIDFORGE logo:** reserved for approved artwork.
+- **Sound demos:** reserved for recordings with documented source and permission.
 
-By: Emilie Gillet (emilie.o.gillet@gmail.com)
-
-Guidelines for derivative works
-===============================
-
-**Mutable Instruments is a registered trademark.**
-
-The name "Mutable Instruments" should not be used on any of the derivative works you create from these files.
-
-We do not recommend you to keep the original name of the Mutable Instruments module for your derivative works.
-
-For example, your 5U adaptation of Mutable Instruments Clouds can be called "Foobar Modular - Particle Generator".
+No media assets or external demo links are included yet.

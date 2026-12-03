@@ -350,6 +350,11 @@ void DigitalOscillator::RenderDigitalFilter(
   uint32_t modulator_phase = state_.res.modulator_phase;
   uint32_t square_modulator_phase = state_.res.square_modulator_phase;
   int32_t square_integrator = state_.res.integrator;
+  uint32_t zdrv_ring_phase = state_.res.zdrv_ring_phase;
+  const uint32_t zdrv_ring_increment = filter_type == 1
+      ? static_cast<uint32_t>(
+          (static_cast<uint64_t>(phase_increment_) * 27146106u) >> 24)
+      : 0;
   
   uint32_t modulator_phase_increment = state_.res.modulator_phase_increment;
   uint32_t target_increment = ComputePhaseIncrement(shifted_pitch);
@@ -370,6 +375,7 @@ void DigitalOscillator::RenderDigitalFilter(
       modulator_phase = 0;
       square_modulator_phase = 0;
       square_integrator = 0;
+      if (filter_type == 1) zdrv_ring_phase = 0;
     }
     
     square_modulator_phase += modulator_phase_increment;
@@ -442,12 +448,24 @@ void DigitalOscillator::RenderDigitalFilter(
       // while keeping the continuous phase-distortion motion responsive.
       sample = (sample + state_.res.zdrv_previous_output) >> 1;
       state_.res.zdrv_previous_output = static_cast<int16_t>(sample);
+      // Approved variant D: ring-modulate the completed original ZDRV voice
+      // at 1.618034 x f0. COLOR is a linear dry/wet mix and bypasses exactly
+      // at zero; phase still advances continuously for later CV changes.
+      zdrv_ring_phase += zdrv_ring_increment;
+      if (parameter_[1] != 0) {
+        const int16_t ring = Interpolate824(wav_sine, zdrv_ring_phase);
+        const int32_t modulated = (sample * ring) >> 15;
+        sample = stmlib::Mix(static_cast<int16_t>(sample),
+            static_cast<int16_t>(modulated),
+            static_cast<uint16_t>(parameter_[1] << 1));
+      }
     }
     *buffer++ = sample;
   }
   state_.res.modulator_phase = modulator_phase;
   state_.res.square_modulator_phase = square_modulator_phase;
   state_.res.integrator = square_integrator;
+  state_.res.zdrv_ring_phase = zdrv_ring_phase;
   state_.res.modulator_phase_increment = modulator_phase_increment;
 }
 
@@ -2601,13 +2619,13 @@ DigitalOscillator::RenderFn const DigitalOscillator::fn_table_[] = {
   &DigitalOscillator::RenderFeedbackFm,
   &DigitalOscillator::RenderChaoticFeedbackFm,
   &DigitalOscillator::RenderPlucked,
-  &DigitalOscillator::RenderBowed,
-  &DigitalOscillator::RenderBlown,
+  0, // isolated differential
+  0, // isolated differential
   0,  // FLUT
   &DigitalOscillator::RenderStruckBell,
   &DigitalOscillator::RenderStruckDrum,
-  &DigitalOscillator::RenderKick,
-  &DigitalOscillator::RenderCymbal,
+  0, // isolated differential
+  0, // isolated differential
   0,  // SNAR
   0,  // Wavetables retired; ID remains reserved.
   0,  // WaveMap retired; ID remains reserved.

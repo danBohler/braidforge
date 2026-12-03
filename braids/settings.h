@@ -104,6 +104,7 @@ enum MacroOscillatorShape {
   MACRO_OSC_SHAPE_PMRF,  // Reserved ID 58: unavailable in recovery.
   MACRO_OSC_SHAPE_BASIMILUS,  // Reserved ID 59: unavailable in recovery.
   // MACRO_OSC_SHAPE_YOUR_ALGO
+  MACRO_OSC_SHAPE_CURSUS,  // ID 60; W/F/D share one arena and renderer.
   MACRO_OSC_SHAPE_LAST,
   MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META = MACRO_OSC_SHAPE_DIGITAL_MODULATION
 };
@@ -113,6 +114,14 @@ enum MacroOscillatorShape {
 inline bool IsShapeSelectable(uint8_t shape) {
   if (shape >= MACRO_OSC_SHAPE_LAST) return false;
   switch (shape) {
+    case MACRO_OSC_SHAPE_BUZZ:
+    case MACRO_OSC_SHAPE_BOWED:
+    case MACRO_OSC_SHAPE_BLOWN:
+    case MACRO_OSC_SHAPE_KICK:
+    case MACRO_OSC_SHAPE_CYMBAL:
+    case MACRO_OSC_SHAPE_EBSL:
+    case MACRO_OSC_SHAPE_EBIN:
+
     case MACRO_OSC_SHAPE_QUESTION_MARK:
     case MACRO_OSC_SHAPE_TOY:
     case MACRO_OSC_SHAPE_VOSIM:
@@ -209,6 +218,7 @@ enum Setting {
   SETTING_CV_TESTER,
   SETTING_MARQUEE,
   SETTING_VERSION,
+  SETTING_CURSUS_MODE, // UI-only: no SettingsData or snapshot layout change.
   SETTING_LAST,
   // The eight legacy AD/quantizer fields remain in SettingsData but are
   // no longer exposed in the settings menu.

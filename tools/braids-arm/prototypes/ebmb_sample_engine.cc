@@ -1,135 +1,165 @@
-// Fixed-point EBSM engine, included by braids/experimental_07b8.cc.
 #include "tools/braids-arm/prototypes/ebmb_sample_engine.h"
-#include "tools/braids-arm/prototypes/ebmb_sample_data.h"
-
+#include "tools/braids-arm/prototypes/ebsm_multiroot_data.h"
+#include "tools/braids-arm/prototypes/ebsm_seek_data.h"
 namespace braids_sample_prototype {
+struct EbsmFxCoefficients {
+ int resonance, acid, metal, t_drive, saturation, color_fold, c_drive, cblend, wet;
+};
 namespace {
-const uint32_t kRootAttackMultiplierQ32 = 24047562u;
-const uint32_t kTableStartPhase = 123u << 23;
-const uint16_t kTableGainQ15 = 22285;  // PCM8 scale and static splice gain.
-const uint16_t kAttackGainQ15 = 33621; // Original PCM8 attack decode scale.
+const int8_t deltas[8]={-1,-1,-1,-1,2,4,6,8};
+int clamp(int x,int lo,int hi){return x<lo?lo:(x>hi?hi:x);}
+int clamp16(int x){return clamp(x,-32768,32767);}
+// All per-sample products here have bounded Q15 operands and fit signed 32-bit.
+int mul_small(int x,int y){return (x*y)>>15;}
+int mul(int x,int y){return (static_cast<int64_t>(x)*y)>>15;}
+int fold(int x){unsigned z=static_cast<unsigned>(x+32768)&131071;return static_cast<int>(z<65536?z:131072-z)-32768;}
+int mix16(int dry,int wet,int amount){return dry+(((wet-dry)*amount)>>15);}
+// Bounded soft knee: no table lookup or division on the 48 kHz path.
+int softclip(int x){
+ if(x>24576)return 24576+((x-24576)>>3);
+ if(x<-24576)return -24576-((-24576-x)>>3);
+ return x;
 }
-
-EbmbSampleEngine::EbmbSampleEngine() { Init(); }
-
-void EbmbSampleEngine::Init() {
-  pitch_increment_ = 0;
-  body_phase_ = kTableStartPhase;
-  attack_phase_q16_ = 1152u << 16;
-  attack_step_q16_ = 0;
-  lowpass_state_ = 0;
-  timbre_ = 16384;
-  color_ = 16384;
-  fade_start_ = 864;
-  fade_end_ = 1152;
-  fade_step_q15_ = 114;
-  crush_bits_ = 0;
-  hybrid_ = true;
 }
-
-void EbmbSampleEngine::SetPitchIncrement(uint32_t increment) {
-  if (increment == pitch_increment_) return;
-  pitch_increment_ = increment;
-  // One multiply per pitch change, never per sample. At C2, attack source
-  // advances one 24 kHz PCM sample per four 96 kHz output samples.
-  attack_step_q16_ = static_cast<uint32_t>(
-      (static_cast<uint64_t>(increment) * kRootAttackMultiplierQ32) >> 32);
+void EbmbSampleEngine::Init(){inc_=0;step_=0;root_=0;t_=c_=0;coef_=damp_=alpha_=0;phase_=kSamples<<16;cursor_=kSamples+2;predictor_=index_=a_=b_=low_=band_=color_lp_=0;trigger_pending_=false;coeff_dirty_=true;last_raw_=previous_raw_=0;aa_mix_=32;coarse_index_=-1;coarse_a_=coarse_b_=effects_previous_=0;}
+void EbmbSampleEngine::UpdateStep(){const uint32_t scale[3]={24047558,12023779,6011890};step_=static_cast<uint64_t>(inc_)*scale[root_]>>32;}
+void EbmbSampleEngine::SetPitchIncrement(uint32_t inc){if(inc_==inc)return;inc_=inc;UpdateStep();coeff_dirty_=true;}
+void EbmbSampleEngine::SetControls(uint16_t t,uint16_t c){
+ t_=t<=64?0:(t>32767?32767:t);
+ c_=c<=64?0:(c>32767?32767:c);
 }
-
-void EbmbSampleEngine::SetControls(uint16_t timbre, uint16_t color) {
-  timbre_ = timbre > 32767 ? 32767 : timbre;
-  color_ = color > 32767 ? 32767 : color;
-  // COLOR 0..mid changes attack length from 24 to 48 ms; above mid it
-  // increases drive. The middle reproduces the reference splice timing.
-  fade_end_ = static_cast<uint16_t>(
-      576u + (static_cast<uint32_t>(color_ < 16384 ? color_ : 16384) *
-               576u >> 14));
-  fade_start_ = static_cast<uint16_t>(fade_end_ * 3u / 4u);
-  fade_step_q15_ = static_cast<uint16_t>(
-      32767u / (fade_end_ - fade_start_));
-  crush_bits_ = static_cast<uint8_t>(
-      (static_cast<uint32_t>(color_ > 16384 ? color_ - 16384 : 0) * 9u)
-      >> 14);
+// Keep decoder state in registers through the source pass; only one writeback.
+namespace {
+__attribute__((always_inline)) inline int DecodeOne(const uint8_t* root,unsigned& cursor,int& predictor,int& index){
+ unsigned k=cursor++;if(k>=kSamples)return 0;unsigned packed=root[k>>1],n=k&1?packed&15:packed>>4;
+ int d=ebsm_delta[index][n&7];
+ predictor=clamp(predictor+((n&8)?-d:d),-32768,32767);index=clamp(index+deltas[n&7],0,88);return predictor;
 }
-
-void EbmbSampleEngine::Trigger() {
-  body_phase_ = kTableStartPhase;
-  attack_phase_q16_ = 0;
-  lowpass_state_ = 0;
 }
-
-int16_t EbmbSampleEngine::Clip(int32_t value) {
-  if (value > 32767) return 32767;
-  if (value < -32768) return -32768;
-  return static_cast<int16_t>(value);
+// Articulation is deferred until Render: MacroOscillator supplies the new pitch first.
+void EbmbSampleEngine::Trigger(){trigger_pending_=true;}
+__attribute__((noinline)) int EbmbSampleEngine::Fx(int x,const EbsmFxCoefficients& f){
+ if(f.resonance){
+  int high=x-low_-mul(damp_,band_);
+  band_=clamp(band_+mul(coef_,high),-262144,262144);
+  low_=clamp(low_+mul(coef_,band_),-262144,262144);
+  x=mix16(clamp16(x),clamp16(low_+band_),f.resonance);
+ }
+ int base=clamp16(x),timbre=base,color=base;
+ if(f.acid){
+  timbre=mix16(timbre,softclip(timbre+mul_small(timbre,f.t_drive)),f.acid);
+ }
+ if(f.metal){
+  timbre=mix16(timbre,fold(timbre+mul_small(timbre,f.t_drive)),f.metal);
+ }
+ if(f.saturation){
+  color=mix16(color,softclip(color+mul_small(color,f.c_drive)),f.saturation);
+ }
+ if(f.color_fold){
+  color=mix16(color,fold(color+mul_small(color,f.c_drive)),f.color_fold);
+ }
+ x=mix16(timbre,color,f.cblend);
+ // The wet path alone is DC blocked; the original bass transient remains dry.
+ color_lp_+=mul_small(43,x-color_lp_);
+ return clamp16(x-color_lp_);
 }
-
-int32_t EbmbSampleEngine::TableSample() const {
-  const uint16_t index = static_cast<uint16_t>(body_phase_ >> 23);
-  const uint16_t next = static_cast<uint16_t>((index + 1) & 511);
-  const uint16_t fraction = static_cast<uint16_t>(body_phase_ >> 8) & 32767;
-  const int32_t a = kSynth2Wave[index];
-  const int32_t b = kSynth2Wave[next];
-  const int32_t pcm16 = a * 256 + ((b - a) * fraction >> 7);
-  return pcm16 * kTableGainQ15 >> 15;
+namespace {
+__attribute__((always_inline)) inline int Expand(unsigned u){u=(~u)&255;int x=((u&15)*8+132)<<((u>>4)&7);x-=132;return (u&128)?-x:x;}
 }
-
-int32_t EbmbSampleEngine::AttackSample() const {
-  const uint16_t index = static_cast<uint16_t>(attack_phase_q16_ >> 16);
-  if (index >= 1152) return 0;
-  const uint8_t fraction = static_cast<uint8_t>(attack_phase_q16_ >> 8);
-  const int32_t a = kSynth2Attack24[index];
-  const int32_t b = index < 1151 ? kSynth2Attack24[index + 1] : 0;
-  const int32_t pcm16 = a * 256 + (b - a) * fraction;
-  return pcm16 * kAttackGainQ15 >> 15;
+int EbmbSampleEngine::Coarse(){unsigned shift=6-root_,k=phase_>>(16+shift),f=(phase_>>shift)&65535;
+ if(static_cast<int>(k)!=coarse_index_){const uint8_t* p=ebsm_antialias[root_]+k;
+  coarse_a_=(coarse_index_>=0 && static_cast<int>(k)==coarse_index_+1)?coarse_b_:Expand(p[0]);coarse_b_=Expand(p[1]);coarse_index_=k;
+ }
+ return coarse_a_+((static_cast<int64_t>(coarse_b_-coarse_a_)*f)>>16);
 }
-
-void EbmbSampleEngine::Render(int16_t* output, size_t size) {
-  if (!output) return;
-  for (size_t i = 0; i < size; ++i) {
-    int32_t body = TableSample();
-    lowpass_state_ += (body - lowpass_state_) >> 3;
-    // TIMBRE: dark low-pass -> original sampled body -> bright emphasis.
-    if (timbre_ < 16384) {
-      body = (lowpass_state_ * (16384 - timbre_) + body * timbre_) >> 14;
-    } else if (timbre_ > 16384) {
-      body += ((body - lowpass_state_) * (timbre_ - 16384)) >> 14;
-      body = body * (32767 - ((timbre_ - 16384) >> 2)) >> 15;
-    }
-    int32_t sample = body;
-    if (hybrid_ && (attack_phase_q16_ >> 16) < fade_end_) {
-      const uint16_t index = static_cast<uint16_t>(attack_phase_q16_ >> 16);
-      const int32_t attack = AttackSample();
-      if (index <= fade_start_) {
-        sample = attack;
-      } else {
-        int32_t blend = static_cast<int32_t>(index - fade_start_) *
-                        fade_step_q15_;
-        if (blend > 32767) blend = 32767;
-        sample = (attack * (32767 - blend) + body * blend) >> 15;
-      }
-    }
-    if (color_ > 16384) {
-      const int32_t input = Clip(sample);
-      const int32_t magnitude = input < 0 ? -input : input;
-      const int32_t drive = (color_ - 16384) >> 1;
-      // A bounded soft curve: y = x + drive*x*(1-|x|). It adds harmonics
-      // without pushing full-scale source peaks into hard clipping.
-      const int32_t curve = (input * (32767 - magnitude)) >> 15;
-      sample = input + ((curve * drive) >> 15);
-      // Progressive PCM-style quantization gives COLOR a distinct digital
-      // texture while retaining the fundamental and avoiding gain jumps.
-      const uint32_t magnitude_q = static_cast<uint32_t>(sample < 0 ? -sample : sample);
-      const int32_t quantized = static_cast<int32_t>(
-          (magnitude_q >> crush_bits_) << crush_bits_);
-      sample = sample < 0 ? -quantized : quantized;
-    }
-    output[i] = Clip(sample);
-    body_phase_ += pitch_increment_ >> 1;
-    if (attack_phase_q16_ < (1152u << 16)) {
-      attack_phase_q16_ += attack_step_q16_;
-    }
+void EbmbSampleEngine::Render(int16_t* out,size_t n){
+ const bool trigger=trigger_pending_;
+ if(trigger){
+  root_=inc_>8276635u?2:(inc_>4138318u?1:0);UpdateStep();
+  phase_=cursor_=0;predictor_=index_=low_=band_=color_lp_=last_raw_=previous_raw_=effects_previous_=0;aa_mix_=32;coarse_index_=-1;trigger_pending_=false;
+  alpha_=static_cast<int>(static_cast<unsigned>(t_)|(static_cast<unsigned>(c_)<<16));
+ }
+ unsigned cursor=cursor_;int predictor=predictor_,index=index_,a=a_,b=b_;
+ const uint8_t* root=kRoots[root_];
+ if(trigger){a=DecodeOne(root,cursor,predictor,index);b=DecodeOne(root,cursor,predictor,index);}
+ const uint32_t end=kSamples<<16;
+ uint32_t active_mask=0;
+ // Independent source pass, reusing caller PCM storage instead of allocating a cache.
+ for(size_t i=0;i<n;++i){
+  const unsigned j=phase_>>16;int x=0;
+  if(j<kSamples){
+   if(i<32)active_mask|=1u<<i;
+   bool exact=step_<=270336u;
+   if(exact && j+2>cursor+5){
+    unsigned k=(j+1)>>8;if(k>=29)k=28;unsigned pos=k<<8;
+    if(pos>cursor){const uint8_t* p=ebsm_checkpoints[root_]+3*k;predictor=static_cast<int16_t>(unsigned(p[0])|(unsigned(p[1])<<8));index=p[2];cursor=pos;b=predictor;}
+   }
+   exact=exact && j+2<=cursor+5;
+   if(exact){
+    while(cursor<j+2){a=b;b=DecodeOne(root,cursor,predictor,index);}
+    x=a+((static_cast<int64_t>(b-a)*(phase_&65535))>>16);
+   }else x=Coarse();
+   // One source route per output. Fade from the last rendered value on a route
+   // change; never compute the expensive exact and filtered readers together.
+   int progress=aa_mix_;const bool coarse=!exact;
+   if((progress<0)!=coarse){last_raw_=previous_raw_;progress=0;}
+   else if(progress<0)progress=-progress;
+   if(progress<32){++progress;x=last_raw_+(((x-last_raw_)*progress)>>5);}
+   aa_mix_=coarse?-progress:progress;previous_raw_=x;
+   if(kSamples-j<=72)x=x*static_cast<int>(kSamples-j)/72;
   }
+  out[i]=x;
+  if(phase_<end)phase_=step_>end-phase_?end:phase_+step_;
+ }
+ cursor_=cursor;predictor_=predictor;index_=index;a_=a;b_=b;
+ // Zero/zero is the unprocessed reference: bypass the 48 kHz effect path so
+ // the original bass and 96 kHz transients remain intact.
+ if(!t_&&!c_&&!alpha_){
+  low_=band_=color_lp_=0;
+  if(n)effects_previous_=out[n-1];
+  return;
+ }
+ // Smooth CV over at most 2 ms while a note sounds. A new trigger begins
+ // with the selected controls, preserving its original attack articulation.
+ unsigned packed=static_cast<unsigned>(alpha_);
+ int t=packed&65535,c=packed>>16;
+ t+=clamp(static_cast<int>(t_)-t,-4096,4096);
+ c+=clamp(static_cast<int>(c_)-c,-4096,4096);
+ alpha_=static_cast<int>(static_cast<unsigned>(t)|(static_cast<unsigned>(c)<<16));
+ if(t){
+  const uint32_t fq=static_cast<uint64_t>(inc_)*96000u>>16;
+  unsigned center=static_cast<uint64_t>(fq)*(65536u+8u*t)>>31;
+  if(center>8000)center=8000;
+  int q=center*102944u/48000;
+  coef_=2*q-mul(mul(q,q),q)/3;
+  static const uint16_t damping[5]={19275,12131,8857,6976,5744};
+  unsigned k=static_cast<unsigned>(t)>>13;
+  damp_=damping[k]+(((static_cast<int>(damping[k+1])-damping[k])*(t&8191))>>13);
+ }
+ const EbsmFxCoefficients f={
+   t>>2,
+   clamp((t-8192)*2,0,32767),
+   clamp((t-16384)*2,0,32767),
+   t>>1,
+   clamp(c*2,0,32767),
+   clamp((c-16384)*2,0,32767),
+   c,
+   c?static_cast<int>((static_cast<unsigned>(c)*32767u)/(t+c)):0,
+   (t>c?t:c)*3>>2
+ };
+ // Run the nonlinear effects at 48 kHz. The source reader and pitch remain 96 kHz.
+ int previous=effects_previous_;
+ for(size_t i=0;i<n;i+=2){
+  unsigned valid=static_cast<unsigned>((active_mask>>i)&3u);
+  if(!valid){
+   low_=band_=color_lp_=previous=0;out[i]=0;if(i+1<n)out[i+1]=0;continue;
+  }
+  int x0=(valid&1u)?out[i]:0;int x1=(i+1<n && (valid&2u))?out[i+1]:0;
+  int y=Fx((x0+x1)/2,f);
+  out[i]=static_cast<int16_t>((valid&1u)?mix16(x0,(previous+y)/2,f.wet):0);
+  if(i+1<n)out[i+1]=static_cast<int16_t>((valid&2u)?mix16(x1,y,f.wet):0);
+  if(valid==3u)previous=y;else low_=band_=color_lp_=previous=0;
+ }
+ effects_previous_=static_cast<int16_t>(previous);
 }
-
-}  // namespace braids_sample_prototype
+}

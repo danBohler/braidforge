@@ -382,6 +382,7 @@ const char* const algo_values[] = {
     "EBSM",
     "UNAV",  // Reserved 58
     "BASM",  // Experimental Basimilus Metal, ID 59
+    "CURS",  // Cursus W/F/D, ID 60
 };
 
 const char* const bits_values[] = {
@@ -497,8 +498,9 @@ const char* const note_values[] = {
 };
 
 /* static */
+const char* const cursus_mode_values[] = { "WLSH", "FOUR", "DAUB" };
 const SettingMetadata Settings::metadata_[] = {
-  { 0, MACRO_OSC_SHAPE_BASIMILUS, "WAVE", algo_values },
+  { 0, MACRO_OSC_SHAPE_CURSUS, "WAVE", algo_values },
   { 0, RESOLUTION_LAST - 1, "BITS", bits_values },
   { 0, SAMPLE_RATE_LAST - 1, "RATE", rates_values },
   { 0, 15, "\x8F""TIM", zero_to_fifteen_values },
@@ -522,11 +524,13 @@ const SettingMetadata Settings::metadata_[] = {
   { 0, 0, "    ", NULL },  // Placeholder for CV tester
   { 0, 0, "    ", NULL },  // Placeholder for marquee
   { 0, 0, "v1.9", NULL },  // Placeholder for version string
+  { 0, 2, "CURS", cursus_mode_values },
 };
 
 /* static */
 const Setting Settings::settings_order_[] = {
   SETTING_OSCILLATOR_SHAPE,
+  SETTING_CURSUS_MODE,
   SETTING_META_MODULATION,
   SETTING_RESOLUTION,
   SETTING_SAMPLE_RATE,

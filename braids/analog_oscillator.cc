@@ -596,7 +596,7 @@ AnalogOscillator::RenderFn const AnalogOscillator::fn_table_[] = {
   &AnalogOscillator::RenderSine,
   &AnalogOscillator::RenderTriangleFold,
   &AnalogOscillator::RenderSineFold,
-  &AnalogOscillator::RenderBuzz,
+  0, // No remaining BUZZ route; release its private resources.
 };
 
 }  // namespace braids

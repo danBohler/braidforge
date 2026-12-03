@@ -6,7 +6,7 @@ namespace braids {
 namespace snapshot_codec {
 
 typedef char ShapeRangeMatchesSettings[
-    (kMaxShape == static_cast<int>(MACRO_OSC_SHAPE_BASIMILUS))
+    (kMaxShape == static_cast<int>(MACRO_OSC_SHAPE_CURSUS))
         ? 1 : -1];
 typedef char PageFitsFlash[(kPageImageSize <= kFlashPageSize) ? 1 : -1];
 

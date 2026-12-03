@@ -107,6 +107,7 @@ struct ResoSquareState {
   int32_t integrator;
   bool polarity;
   int16_t zdrv_previous_output;
+  uint32_t zdrv_ring_phase;
 };
 
 struct VowelSynthesizerState {

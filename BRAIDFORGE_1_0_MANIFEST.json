@@ -1,0 +1,51 @@
+{
+  "product": "BRAIDFORGE",
+  "version": "1.0.0",
+  "source": {
+    "branch": "develop",
+    "base_commit": "bd565e70a75fa6efbb4b892ec92bcbf55d7f98b6",
+    "status": "The approved source is this checkout snapshot plus the tracked source changes listed in source_overrides. No release commit or tag has been created.",
+    "stmlib_commit": "9b75e3eca2509552d699236e38a45f2eb97e3c2e",
+    "source_overrides": [
+      {"path": "braids/analog_oscillator.cc", "sha256": "9cfa6eff63f488b61a0015490a21bf62ba31be190cab57f5c3e0f79e73d7d8a8"},
+      {"path": "braids/basimilus_engine.cc", "sha256": "2a2fe02c95890999c112a0e65412f494d5532dff3cb5589911f8e8170ff0f190"},
+      {"path": "braids/basimilus_engine.h", "sha256": "5e9c78264203408c0e998a37b37684ad993e3c581d88723a080164921a6806ad"},
+      {"path": "braids/braids.cc", "sha256": "a7d79be1877a7f3713107e75cbf9281dd6b5c7e7ad49feb907dc207160e98bb6"},
+      {"path": "braids/digital_oscillator.cc", "sha256": "62eaf41b9222f5da93d00ad93c71fb55211e8c5cb21559d609753aeac1510cf5"},
+      {"path": "braids/digital_oscillator.h", "sha256": "fa1f05100cabe5448f5bbd0a66ab40cd0fd4e001a57a96cdcc0850b6dc1904dc"},
+      {"path": "braids/experimental_07b8.cc", "sha256": "79cfaaa1cf541b49c9573f18b884dc065068b9097b874d6cd4b949dfedf38cf9"},
+      {"path": "braids/macro_oscillator.cc", "sha256": "16432ff94cb339adc01889d55768e9299757e3e3685a4187797103014b4b12a4"},
+      {"path": "braids/macro_oscillator.h", "sha256": "59f323df74386f00a3b3693b0f97d35525a6a3027ee4e4805c9de5878536e969"},
+      {"path": "braids/settings.cc", "sha256": "18ab1af5b30b66892b77a42efd429b42da63a1d40c7b82ec33fdb9231a87dcf4"},
+      {"path": "braids/settings.h", "sha256": "b7c1f1e55475451b3a164e06fe14548d2203349f776e6a255be8d18fddbc7ae8"},
+      {"path": "braids/snapshot_codec.cc", "sha256": "1e87b09b2cb9568a6dc2f52607a7eedee00dc0b34ac5096ecbdfec736e0743e5"},
+      {"path": "braids/snapshot_codec.h", "sha256": "9ce587348b2a0c7e70ca778b7c2465a2a89edf8e81dd7e65c144dd6e357862df"},
+      {"path": "braids/ui.cc", "sha256": "a3c31f53c3658a30cd20e4a9d20c7569cdc75e9cabe9a9c6efed67d6876f27ea"},
+      {"path": "braids/cursus_engine.cc", "sha256": "b299972718491186402bf4e2090c567ba758e0006c83e3f8146e2311239a4b9f"},
+      {"path": "braids/cursus_engine.h", "sha256": "7f772844086284d6d659d03eafcbaab2697d25490c1665780e37b044dd4c287d"},
+      {"path": "braids/cursus_tablas.h", "sha256": "b66174f0279cb6b34d4b148ecdb707bbf171975c1c33b6937048bd05cad7bdda"},
+      {"path": "tools/braids-arm/prototypes/ebmb_sample_engine.cc", "sha256": "6547346aee4a50867dacc3bc23ebd16844d7179c589b32b0658ecfae72700f13"},
+      {"path": "tools/braids-arm/prototypes/ebmb_sample_engine.h", "sha256": "986b54cb9c32fde92a10e412d67340451840a6f70e94b8f2e64fee76437461b7"},
+      {"path": "tools/braids-arm/prototypes/ebsm_multiroot_data.h", "sha256": "ef98f9b2d63e963a7f3b79e3f4eb9846a69ddbe5734ef1eb13ea341e72d0b69b"},
+      {"path": "tools/braids-arm/prototypes/ebsm_seek_data.h", "sha256": "3d1f01548014487768544a08ae16cc7a82fb8af9edd6348a91be471f11538831"}
+    ]
+  },
+  "firmware": {
+    "bin_bytes": 108000,
+    "bin_sha256": "0ea16c25760565c2098b34e2e1199df505b271dface8cc3e38f21b0f11d84c54",
+    "toolchain": "Arduino ARM GNU Toolchain 4.8.3-2014q1",
+    "optimization": "Inherited -O2; selected UI/settings/storage translation units and CURS compile with -Os",
+    "flash_free_to_protected_page_123_bytes": 1568,
+    "sram_total_bytes": 20480,
+    "elf_data_bytes": 8,
+    "elf_bss_bytes": 19924,
+    "sram_unassigned_bytes": 548,
+    "abi": "PASS: EbmbSampleEngine is 88 bytes and shared members remain contiguous"
+  },
+  "validation": {
+    "clean_build_bin_matches_approved_image": true,
+    "hardware": "STM32F103CBT6-based µBraids, device ID 0x0410, 72 MHz, 128 KiB flash",
+    "physical_claim": "User-approved musical operation observed; no formal WCET proof claimed",
+    "installation_flash_sha256": "e501e79afebf684068ee3c951d6a5bddf137799e4d8d2c1621d27f0c8bc0560e"
+  }
+}

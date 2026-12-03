@@ -50,6 +50,10 @@ void MacroOscillator::Render(
     memset(buffer, 0, size * sizeof(*buffer));
     return;
   }
+  if (shape_ == MACRO_OSC_SHAPE_CURSUS) {
+    Curs()->RenderFixed(digital_oscillator_.phase_increment_for_pitch(pitch_), parameter_[0], parameter_[1], false, sync, buffer, size);
+    return;
+  }
   if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) {
     Basm()->RenderFixed(pitch_, parameter_[0], parameter_[1],
         basm_trigger_pending_, buffer, size);
@@ -72,10 +76,6 @@ void MacroOscillator::Render(
     string_q15_.SetControls(23592, parameter_[0], parameter_[1]);
     string_q15_.SetPitch(digital_oscillator_.string_period_q8_for_pitch(pitch_));
     string_q15_.Render96(buffer, size);
-    return;
-  }
-  if (shape_ >= MACRO_OSC_SHAPE_EBSL && shape_ <= MACRO_OSC_SHAPE_EBIN) {
-    RenderEbmb(sync, buffer, size);
     return;
   }
   if (shape_ == MACRO_OSC_SHAPE_EBSM) {
@@ -106,13 +106,6 @@ void MacroOscillator::Render2xm(
   vintage_2xm_.SetPitch(
       digital_oscillator_.phase_increment_for_pitch(pitch_));
   vintage_2xm_.Render(buffer, size);
-}
-
-void MacroOscillator::RenderEbmb(
-    const uint8_t*, int16_t* buffer, size_t size) {
-  ebmb_.Configure(digital_oscillator_.phase_increment_for_pitch(pitch_),
-                  parameter_[0], parameter_[1]);
-  ebmb_.Render(buffer, size);
 }
 
 void MacroOscillator::RenderEbsm(
@@ -457,7 +450,7 @@ MacroOscillator::RenderFn const MacroOscillator::fn_table_[] = {
   &MacroOscillator::RenderMorph,
   &MacroOscillator::RenderSawSquare,
   &MacroOscillator::RenderSineTriangle,
-  &MacroOscillator::RenderBuzz,
+  0, // BUZZ ID4 reserved and unavailable.
   &MacroOscillator::RenderSub,
   &MacroOscillator::RenderSub,
   &MacroOscillator::RenderDualSync,

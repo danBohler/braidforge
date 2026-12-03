@@ -41,6 +41,7 @@
 #include "braids/vintage_2xm.h"
 #include "braids/string_q15.h"
 #include "braids/basimilus_engine.h"
+#include "braids/cursus_engine.h"
 #include <new>
 #include "tools/braids-arm/prototypes/ebmb_dsp.h"
 #include "tools/braids-arm/prototypes/ebmb_sample_engine.h"
@@ -51,7 +52,7 @@ class MacroOscillator {
  public:
   typedef void (MacroOscillator::*RenderFn)(const uint8_t*, int16_t*, size_t);
 
-  MacroOscillator() : ebmb_(braids_prototype::kSolidEbm) { }
+  MacroOscillator() { }
   ~MacroOscillator() { }
   
   inline void Init() {
@@ -67,7 +68,6 @@ class MacroOscillator {
     inhr_.Init();
     fmbs_.Init();
     vintage_2xm_.Init();
-    ebmb_.Init();
     ebsm_.Init();
     basm_trigger_pending_ = false;
     lp_state_ = 0;
@@ -77,8 +77,9 @@ class MacroOscillator {
   
   inline void set_shape(MacroOscillatorShape shape) {
     if (shape != shape_) {
-      if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) {
-        Basm()->~BasimilusEngine();
+      if (shape_ == MACRO_OSC_SHAPE_BASIMILUS || shape_ == MACRO_OSC_SHAPE_CURSUS) {
+        if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) Basm()->~BasimilusEngine();
+        else Curs()->~CursusEngine();
         digital_oscillator_.Init();
       }
       if (shape_ == MACRO_OSC_SHAPE_PLK2)
@@ -89,14 +90,11 @@ class MacroOscillator {
       if (shape == MACRO_OSC_SHAPE_INHR) inhr_.Trigger();
       if (shape == MACRO_OSC_SHAPE_FMBS) fmbs_.Trigger();
       if (shape == MACRO_OSC_SHAPE_2XM) vintage_2xm_.Init();
-      if (shape >= MACRO_OSC_SHAPE_EBSL &&
-          shape <= MACRO_OSC_SHAPE_EBIN) {
-        ebmb_.SetMode(static_cast<braids_prototype::EbmbMode>(
-            shape - MACRO_OSC_SHAPE_EBSL));
-        ebmb_.Init();
-        ebmb_.Trigger();
-      }
       if (shape == MACRO_OSC_SHAPE_EBSM) ebsm_.Trigger();
+      if (shape == MACRO_OSC_SHAPE_CURSUS) {
+        new (digital_oscillator_.string_shared_delay()) CursusEngine();
+        Curs()->Init();
+      }
       if (shape == MACRO_OSC_SHAPE_BASIMILUS) {
         new (digital_oscillator_.string_shared_delay()) plaits::BasimilusEngine();
         Basm()->Init();
@@ -125,27 +123,23 @@ class MacroOscillator {
   
   inline void Strike() {
     digital_oscillator_.Strike();
+    if (shape_ == MACRO_OSC_SHAPE_CURSUS) Curs()->RequestSync();
     if (shape_ == MACRO_OSC_SHAPE_INHR) inhr_.Trigger();
     if (shape_ == MACRO_OSC_SHAPE_FMBS) fmbs_.Trigger();
-    if (shape_ >= MACRO_OSC_SHAPE_EBSL &&
-        shape_ <= MACRO_OSC_SHAPE_EBIN) ebmb_.Trigger();
     if (shape_ == MACRO_OSC_SHAPE_EBSM) ebsm_.Trigger();
     if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) basm_trigger_pending_ = true;
     if (shape_ == MACRO_OSC_SHAPE_PLK2)
       string_q15_.Trigger(digital_oscillator_.string_period_q8_for_pitch(pitch_));
   }
   
-  // Reads no GPIO and changes no shared trigger policy; other shapes untouched.
-  inline bool needs_basm_gate() const { return shape_ == MACRO_OSC_SHAPE_BASIMILUS; }
-  inline void set_basm_gate(bool high) {
-    if (shape_ == MACRO_OSC_SHAPE_BASIMILUS) Basm()->set_gate(high);
-  }
   void Render(const uint8_t* sync_buffer, int16_t* buffer, size_t size);
   
  private:
   plaits::BasimilusEngine* Basm() {
     return reinterpret_cast<plaits::BasimilusEngine*>(digital_oscillator_.string_shared_delay());
   }
+  CursusEngine* Curs() { return reinterpret_cast<CursusEngine*>(digital_oscillator_.string_shared_delay()); }
+  typedef char CursusArenaFits[(sizeof(CursusEngine) <= 8192) ? 1 : -1];
   bool basm_trigger_pending_;
   typedef char BasmArenaFits[(sizeof(plaits::BasimilusEngine) <= 8192) ? 1 : -1];
   void RenderCSaw(const uint8_t*, int16_t*, size_t);
@@ -159,7 +153,6 @@ class MacroOscillator {
   void RenderInhr(const uint8_t*, int16_t*, size_t);
   void RenderFmbs(const uint8_t*, int16_t*, size_t);
   void Render2xm(const uint8_t*, int16_t*, size_t);
-  void RenderEbmb(const uint8_t*, int16_t*, size_t);
   void RenderEbsm(const uint8_t*, int16_t*, size_t);
   void RenderSawComb(const uint8_t*, int16_t*, size_t);
   void RenderTriple(const uint8_t*, int16_t*, size_t);
@@ -178,7 +171,6 @@ class MacroOscillator {
   FmbsDsp fmbs_;
   Vintage2xmDsp vintage_2xm_;
   braidforge_private::StringQ15 string_q15_;
-  braids_prototype::EbmbDsp ebmb_;
   braids_sample_prototype::EbmbSampleEngine ebsm_;
   
   MacroOscillatorShape shape_;
