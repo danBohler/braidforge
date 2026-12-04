@@ -2,6 +2,8 @@
 
 A different direction for one of my favourite Eurorack oscillators.
 
+![BRAIDFORGE — alternative oscillator firmware by Dan Böhler](assets/braidforge-banner.png)
+
 BRAIDFORGE is my personal firmware for the Braids platform. I’m Dan Böhler, and I built it around the sounds I reach for in industrial techno, EBM, coldwave, synthwave, noise and experimental music.
 
 Braids has long been one of my favourite oscillators. I developed this firmware using a friend’s **UBraids**, a Braids-compatible module made by Codex Modulex. I wanted to bring in the kinds of synthesis and musical functions I had always wished this module could offer.
@@ -121,6 +123,6 @@ Credits, source history and known resource provenance are in [THIRD_PARTY_NOTICE
 
 ## Media
 
+- **Banner:** the BRAIDFORGE artwork shown above is stored at `assets/braidforge-banner.png`.
 - **Module photographs:** space reserved for photos of the finished instrument.
-- **Logo:** space reserved for approved BRAIDFORGE artwork.
 - **Sound demos:** space reserved for recordings with documented provenance.
