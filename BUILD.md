@@ -11,7 +11,13 @@
 
 The exact source snapshot and its per-file overrides are identified in [the 1.0 manifest](BRAIDFORGE_1_0_MANIFEST.json). Do not combine this recipe with the older Recovery build script.
 
-## Build
+## v1.0.1 candidate
+
+Use `tools/braids-arm/build_braidforge_1_0_1.sh` from develop with the same environment variables and an empty external output directory. It uses the unchanged toolchain, linker and optimisation policy. The candidate produces 108,120 bytes, SHA-256 `d39844afbfd4213d3dab8b12f6b5a9b9ab33c06295c93274019035f4e306e1e3`, with 1,448 bytes before page 123 and 548 bytes unassigned SRAM. ABI passes. See [the candidate manifest](BRAIDFORGE_1_0_1_MANIFEST.json). Physical validation is pending. No firmware contains a personal preset bank.
+
+## Reproduce the historical v1.0.0 tag
+
+The commands below apply to the unchanged `v1.0.0` source tag, not the current v1.0.1 working tree.
 
 Initialize the `stmlib` submodule at the manifest commit. Set `TOOLCHAIN_PATH` to the root containing `bin/arm-none-eabi-g++`, `arm-none-eabi-objcopy`, `arm-none-eabi-size` and `arm-none-eabi-readelf`. Pick a new, empty output directory outside the checkout:
 

@@ -1,0 +1,70 @@
+{
+  "product": "BRAIDFORGE",
+  "version": "1.0.1",
+  "status": "candidate; physical validation pending",
+  "source": {
+    "branch": "develop",
+    "base_commit": "e20fba82084003aa3b2f37affd30d841d2743dc3",
+    "changes": [
+      "braids/ui.cc",
+      "braids/snapshot_reader.cc",
+      "braids/snapshot_writer.cc",
+      "braids/settings.cc"
+    ],
+    "dsp_and_resources_identical_to_v1_0_0_allocated_object_sections": true,
+    "preset_format_version": 1
+  },
+  "firmware": {
+    "bin_bytes": 108120,
+    "bin_sha256": "d39844afbfd4213d3dab8b12f6b5a9b9ab33c06295c93274019035f4e306e1e3",
+    "toolchain": "ARM GCC 4.8.3-2014q1",
+    "configuration": "Same linker, O2 default / selective Os and flags as v1.0.0",
+    "flash_free_to_page_123_bytes": 1448,
+    "elf_text_bytes": 108112,
+    "elf_data_bytes": 8,
+    "elf_bss_bytes": 19924,
+    "sram_unassigned_bytes": 548,
+    "abi": "PASS: EBSM 88 bytes, adjacent shared members contiguous"
+  },
+  "audio_update": {
+    "file": "BRAIDFORGE-v1.0.1-audio-update.wav",
+    "size_bytes": 8388140,
+    "sha256": "55bba6c7598da8bd51cb8d1858b1da38b322cc002adf493889eef8509b637d06",
+    "format": {
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "frames": 4194048,
+      "duration_seconds": 87.376
+    },
+    "encoding": {
+      "bit_rate": 12000,
+      "carrier_hz": 6000,
+      "packet_bytes": 256,
+      "page_bytes": 1024,
+      "page_pause_seconds": 0.06,
+      "scramble": false
+    },
+    "receiver": {
+      "packets": 424,
+      "crc_errors": 0,
+      "end_of_transmission": true,
+      "samples_at_end": 4151456
+    },
+    "padded_bytes": 108544,
+    "padding_bytes": 424,
+    "first_address": "0x08004000",
+    "last_address_inclusive": "0x0801E7FF",
+    "first_page": 16,
+    "last_page": 121,
+    "untouched_pages": "0-15 and 122-127; no Option Byte operations"
+  },
+  "validation": {
+    "preset_host_sanitizers": "PASS",
+    "ui_labels_all_64_slots": "PASS",
+    "all_dsp_and_wtx4_objects_unchanged": "PASS",
+    "v1_0_0_audio_physical": "User reports successful update on Codex Modulex UBraids",
+    "v1_0_1_physical": "NOT INSTALLED; pending",
+    "no_hardware_access_or_persistent_cleanup_performed": true
+  }
+}

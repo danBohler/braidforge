@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">Audio updater connection</title>
+  <desc id="desc">Connect one unprocessed mono line output from a 48 kilohertz audio interface directly to the module FM input.</desc>
+  <rect width="960" height="300" rx="18" fill="#101112"/>
+  <g fill="#181a1b" stroke="#f2eee7" stroke-width="2">
+    <rect x="65" y="58" width="300" height="170" rx="16"/><rect x="595" y="58" width="300" height="170" rx="16"/>
+  </g>
+  <g fill="#f2eee7" font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+    <text x="215" y="98" font-size="22" font-weight="700">AUDIO INTERFACE</text><text x="215" y="137" font-size="16">48 kHz · mono · clean</text><text x="215" y="190" font-size="17" fill="#d5a545">LINE OUT 1</text>
+    <text x="745" y="98" font-size="22" font-weight="700">BRAIDFORGE</text><text x="745" y="137" font-size="16">FINE: noon</text><text x="745" y="190" font-size="17" fill="#d5a545">FM attenuverter: full positive</text>
+  </g>
+  <path d="M366 144h210" fill="none" stroke="#d5a545" stroke-width="4"/>
+  <path d="m574 138 12 6-12 6z" fill="#d5a545"/>
+  <g fill="#bdb9b2" font-family="Arial,Helvetica,sans-serif" font-size="16" text-anchor="middle"><text x="480" y="126">one direct cable</text><text x="480" y="270">Interface line output → module FM input · no effects, loop or resampling</text></g>
+</svg>

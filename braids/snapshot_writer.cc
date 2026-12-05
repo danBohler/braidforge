@@ -26,7 +26,8 @@ uint8_t SourceByte(const uint8_t* old_page, const uint8_t* replacement,
       payload_offset < slot_offset + snapshot_codec::kRecordSize) {
     return replacement[payload_offset - slot_offset];
   }
-  return old_page[snapshot_codec::kPayloadOffset + payload_offset];
+  return old_page ? old_page[snapshot_codec::kPayloadOffset + payload_offset]
+                  : 0xff;
 }
 
 }  // namespace
@@ -60,8 +61,10 @@ SaveResult SaveSlot(snapshot_backend::PageBackend& backend,
   snapshot_reader::Bank old_bank = reader->selected_bank();
   snapshot_reader::Bank new_bank = old_bank == snapshot_reader::kBankA
       ? snapshot_reader::kBankB : snapshot_reader::kBankA;
-  const uint8_t* old_page = backend.PageView(old_bank);
-  if (old_page == 0 || backend.PageView(new_bank) == 0) {
+  const uint8_t* old_page = old_bank == snapshot_reader::kNoBank
+      ? 0 : backend.PageView(old_bank);
+  if ((old_bank != snapshot_reader::kNoBank && old_page == 0) ||
+      backend.PageView(new_bank) == 0) {
     return kSaveInvalidArgument;
   }
   uint32_t new_generation = reader->generation() + 1;

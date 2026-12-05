@@ -154,13 +154,10 @@ void Ui::PrintSlot(uint8_t slot, bool dirty, bool empty) {
   const uint8_t number = slot + 1;
   if (empty) {
     text[0] = 'E';
-    text[1] = '0' + number / 10;
-    text[2] = '0' + number % 10;
-    text[3] = ' ';
-  } else {
-    text[2] = '0' + number / 10;
-    text[3] = '0' + number % 10;
+    text[1] = 'M';
   }
+  text[2] = '0' + number / 10;
+  text[3] = '0' + number % 10;
   (void)dirty;
   display_.Print(text);
 }

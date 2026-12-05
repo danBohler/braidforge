@@ -188,7 +188,8 @@ Settings::StorageStatus Settings::InitFromMemory(const uint8_t* region,
         (valid_ga && marker_a == 0xa55a) ||
         (valid_gb && marker_b == 0xa55a);
     status_ = completed
-        ? (valid_ga && valid_gb && valid_sa && valid_sb
+        ? (valid_ga && valid_gb &&
+            (valid_sa || Erased(sa, 1024)) && (valid_sb || Erased(sb, 1024))
             ? kStorageNewReady : kStorageNewDegraded)
         : kStorageMigrationIncomplete;
     memcpy(&data_, source, sizeof(data_));

@@ -6,6 +6,8 @@ The BRAIDFORGE 1.0 reference image has been installed and auditioned on a **µBr
 
 The user reported the approved motors operating correctly after the final ZDRV/BASM consolidation. This is an observed test on that unit; it is not a compatibility certification for every µBraids revision.
 
+The user also reports a successful v1.0.0 QPSK audio update through FM on the Codex Modulex UBraids, using the existing bootloader. The v1.0.1 candidate is compiled and validated offline only; it has not yet been installed or approved on hardware.
+
 ## Not verified
 
 - Original Mutable Instruments Braids hardware variants.
@@ -16,5 +18,8 @@ The user reported the approved motors operating correctly after the final ZDRV/B
 Do not infer compatibility from the STM32 part number alone. Board wiring, bootloader and protected storage layout also matter. Confirm the exact board and use its own verified backup before installing any image.
 
 ## Memory and real-time limits
+
+The v1.0.1 candidate is 108,120 bytes and leaves 1,448 bytes before page 123. Its `.data`/`.bss` and unassigned SRAM remain unchanged at 8 / 19,924 / 548 bytes.
+
 
 On the reference link, the 108,000-byte application leaves 1,568 bytes in the validated application erase window before protected page 123. The ELF reports `.data` 8 bytes and `.bss` 19,924 bytes, leaving 548 bytes of the 20 KiB SRAM unassigned. Unassigned SRAM is not equivalent to measured stack headroom. The application has passed user-directed musical use, but no formal WCET proof is claimed.

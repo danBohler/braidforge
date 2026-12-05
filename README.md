@@ -1,128 +1,130 @@
 # BRAIDFORGE
 
-A different direction for one of my favourite Eurorack oscillators.
-
 ![BRAIDFORGE — alternative oscillator firmware by Dan Böhler](assets/braidforge-banner.png)
 
-BRAIDFORGE is my personal firmware for the Braids platform. I’m Dan Böhler, and I built it around the sounds I reach for in industrial techno, EBM, coldwave, synthwave, noise and experimental music.
+**Alternative oscillator firmware for the Braids format. Made for weight, motion and a little controlled damage.**
 
-Braids has long been one of my favourite oscillators. I developed this firmware using a friend’s **UBraids**, a Braids-compatible module made by Codex Modulex. I wanted to bring in the kinds of synthesis and musical functions I had always wished this module could offer.
+I’m **Dan Böhler**, and BRAIDFORGE grew out of time spent making music with one of my favourite Eurorack oscillators. I developed it for a friend’s **Codex Modulex UBraids**. I kept wishing that this small, direct instrument could reach further into the bass, percussion and strange metallic sounds I use in EBM, industrial, coldwave, synthwave and experimental music. So I started building those voices into it.
 
-I retired a handful of shapes I used less often to make room for voices that felt more useful to me. The aim was never to collect algorithms for their own sake. I wanted an instrument with weight, character and enough range to make sense in the studio and on stage.
+## Why BRAIDFORGE
 
-## What’s in the rack
+Braids already has a deep library of sounds. BRAIDFORGE keeps the voices I reach for and makes room for a different set of tools: weightier basses, plucked strings, inharmonic tones, sample-based lines and spectral motion. Some original shapes made way for new voices. Shape IDs were kept stable, and the selector shows only voices that are available.
 
-- 31 selectable shapes, keeping their established shape slots.
-- Seven new synthesis engines, alongside selected changes to existing Braids voices.
-- 64 snapshot presets, partial and full randomisation, and per-shape TIMBRE/COLOR mappings.
-- V/OCT, CV and TRIG connections for expressive patching.
-- An interface built around the four-character display and encoder.
+The idea is to make an oscillator that feels at home in a working rack: quick to patch, immediate to play and open to happy accidents. TIMBRE and COLOR are musical macros, so their roles change with the selected voice. Turn them, patch CV, send a trigger and listen for the useful edge.
 
-## New engines
+## At a glance
 
-### INHR — Inharmonic voice
+- 31 selectable synthesis shapes, including seven BRAIDFORGE engines.
+- Updated ZDRV ring modulation, with its original resonant voice at minimum COLOR.
+- 64 snapshot slots, labelled `EM01`–`EM64` when empty and `PR01`–`PR64` when saved.
+- `RONE` randomises the current shape; `RALL` also chooses another available shape.
+- TIMBRE, COLOR, V/OCT, FM and TRIG patching, with per-shape behaviour.
+- Firmware updates by audio WAV on the verified compatible setup; no STM32 programmer is needed for that normal update route.
 
-Five partials move from harmonic relationships into metallic, dissonant and bell-like territory. Try slow TIMBRE CV for a changing spectrum, or sequence COLOR for evolving partial balance.
+## New engines and a changed voice
 
-### FMBS — FM bass and percussion
-
-A four-operator FM voice with dedicated amplitude, modulation and click envelopes. It moves comfortably between bass notes, punchy hits and bright metallic percussion.
-
-### 2XM — Dual-oscillator voice
-
-Two band-limited oscillators, PWM and detuning feed a SEM-style filter, with drive and folding toward the more aggressive end of TIMBRE. It is a good starting point for raw basslines and rough-edged leads.
-
-### KSTR — Digital strings
-
-Three Karplus–Strong-based string voices combine filtered-noise excitation, dispersion and two resonators. Try short triggers for plucks, or push the macros toward wire-like and metallic textures.
-
-### EBSM — Sample-based bass
-
-Three pitch-tracked sample roots give EBSM its bass foundation. TIMBRE moves through resonant, acidic and metallic colours; COLOR adds saturation, overdrive and folding. It suits synthwave, coldwave, EBM and industrial lines.
-
-### BASM — Six-operator percussion
-
-Six operators build weighty hits, tuned percussion, noisy snares and metallic sounds. TIMBRE reshapes the operator structure; COLOR moves the decay and nonlinear character. This is BRAIDFORGE’s own adaptation of Basimilus Iteritas synthesis ideas, not a claim of exact reproduction.
-
-### CURS — Spectral oscillator
-
-One engine offers Walsh, Fourier and Daubechies spectral modes, with moving spectral shapes, folding and a digital Edge range. Its synthesis draws on Cursus Iteritas as a reference, without claiming an exact copy.
-
-## A familiar voice with a new colour
-
-### ZDRV — Ring-modulated resonant voice
-
-ZDRV keeps its resonant phase-distortion voice and adds a progressively stronger ring-modulated colour. At minimum COLOR the original voice remains; turn it up for sharper, more metallic motion.
+- **INHR** — five partials move from harmonic into inharmonic, bell-like territory.
+- **FMBS** — four-operator FM for bass, punchy hits and bright percussion.
+- **2XM** — two oscillators, PWM and detuning through a SEM-style filter, drive and folding.
+- **KSTR** — Karplus–Strong-based strings with filtered-noise excitation, dispersion and resonators.
+- **EBSM** — a three-root sampled bass voice aimed at synthwave, coldwave and industrial lines.
+- **BASM** — six-operator percussion, from tuned low hits to noisy snares and metal. It adapts Basimilus-style synthesis for this platform.
+- **CURS** — Walsh, Fourier and Daubechies spectral modes, drawing on Cursus-style synthesis.
+- **ZDRV** — the resonant phase-distortion voice gains a COLOR-controlled ring-modulated edge; minimum COLOR preserves its base sound.
 
 ## The 31 selectable shapes
 
-The names below identify the selectable algorithms. Some classic Braids shapes use waveform glyphs on the module display instead of spelling out the descriptive name; [SHAPES.md](SHAPES.md) records both.
+The selector contains the 31 entries below. Classic Braids display glyphs are described in [SHAPES.md](SHAPES.md); the catalogue there also explains each voice’s TIMBRE, COLOR and TRIG behaviour.
 
-| Family | Shape | A place to start |
-| --- | --- | --- |
-| Classic waveforms | CSAW | A bright saw with an extra pulse-derived edge. |
-| Classic waveforms | MORPH | Move between familiar waveform colours, then add filtering and overdrive. |
-| Classic waveforms | SAW_SQUARE | Sweep from a shaped saw toward a square wave. |
-| Classic waveforms | FOLD | Bring a sine/triangle voice into folded harmonics. |
-| Sub and sync | SQUARE_SUB | Add a lower square tone under the main pulse. |
-| Sub and sync | SAW_SUB | Thicken a variable saw with a sub voice. |
-| Sub and sync | SQUARE_SYNC | Hard-sync square tones for sharp, animated edges. |
-| Sub and sync | SAW_SYNC | Hard-sync saws for moving, cutting harmonics. |
-| Multi-oscillator | TRIPLE_SAW | Three saws for broad intervals and dense chords. |
-| Multi-oscillator | TRIPLE_SQUARE | Three square voices with interval movement. |
-| Multi-oscillator | TRIPLE_TRIANGLE | A softer three-voice interval sound. |
-| Multi-oscillator | TRIPLE_SINE | Clean three-tone combinations. |
-| Multi-oscillator | TRIPLE_RING_MOD | Three sine phases for clangorous ring-mod tones. |
-| Multi-oscillator | SAW_SWARM | Detuned saw density with high-pass shaping. |
-| Multi-oscillator | SAW_COMB | Saw harmonics through a resonant comb character. |
-| Resonant and FM | ZDRV | Resonant phase distortion with COLOR-controlled ring modulation. |
-| Resonant and FM | HARM | A moving twelve-partial spectrum. |
-| Resonant and FM | FM | Direct, expressive sine phase modulation. |
-| Resonant and FM | FBFM | Feedback phase modulation with a more unstable edge. |
-| Resonant and FM | WTFM | Chaotic feedback FM for unruly, shifting tones. |
-| Physical and percussion | PLUK | A stochastic delay-line pluck with controllable loss and excitation. |
-| Physical and percussion | BELL | Inharmonic partials with individual decay. |
-| Physical and percussion | DRUM | Tuned partials meet filtered-noise percussion. |
-| Wavetable | WTx4 | Four-voice paraphonic wavetable chords and textures. |
-| BRAIDFORGE engines | INHR | Harmonic tones open into metallic, dissonant partials. |
-| BRAIDFORGE engines | FMBS | FM bass, sharp percussion and bright metallic hits. |
-| BRAIDFORGE engines | 2XM | Filtered dual oscillators grow from bass into drive and fold. |
-| BRAIDFORGE engines | KSTR | Plucked strings, resonators and metallic wire-like sounds. |
-| BRAIDFORGE engines | EBSM | A sampled bass voice shaped by resonant and nonlinear colour. |
-| BRAIDFORGE engines | BASM | From weighty tuned hits to noisy metallic percussion. |
-| BRAIDFORGE engines | CURS | Spectral motion from smooth shapes to digital edges. |
+| ID | Shape | Character |
+|---:|---|---|
+| 0 | CSAW | Bright saw with a pulse-derived edge |
+| 1 | MORPH | Morphing waveforms, filtering and overdrive |
+| 2 | SAW_SQUARE | Saw-to-square movement |
+| 3 | FOLD | Sine/triangle wavefolding |
+| 5 | SQUARE_SUB | Pulse with a lower square sub |
+| 6 | SAW_SUB | Variable saw with a sub voice |
+| 7 | SQUARE_SYNC | Hard-synced square tones |
+| 8 | SAW_SYNC | Hard-synced saw tones |
+| 9 | TRIPLE_SAW | Three intervalled saws |
+| 10 | TRIPLE_SQUARE | Three intervalled square voices |
+| 11 | TRIPLE_TRIANGLE | Softer three-voice intervals |
+| 12 | TRIPLE_SINE | Clear three-tone combinations |
+| 13 | TRIPLE_RING_MOD | Three sine phases and clangorous ring modulation |
+| 14 | SAW_SWARM | Dense, detuned saws |
+| 15 | SAW_COMB | Saw through a resonant comb character |
+| 18 | ZDRV | Resonant phase distortion and ring modulation |
+| 24 | HARM | Moving twelve-partial spectrum |
+| 25 | FM | Sine phase modulation |
+| 26 | FBFM | Feedback phase modulation |
+| 27 | WTFM | Chaotic feedback FM |
+| 28 | PLUK | Stochastic delay-line pluck |
+| 32 | BELL | Inharmonic partials with individual decay |
+| 33 | DRUM | Tuned partials and filtered-noise percussion |
+| 40 | WTx4 | Four-voice paraphonic wavetable chords |
+| 48 | INHR | Harmonic-to-inharmonic partials |
+| 49 | FMBS | FM bass and percussion |
+| 50 | 2XM | Dual-oscillator SEM-style voice |
+| 51 | KSTR | Plucked strings and resonators |
+| 57 | EBSM | Three-root sampled bass |
+| 59 | BASM | Six-operator percussion |
+| 60 | CURS | Walsh, Fourier and Daubechies spectral oscillator |
 
-For all 31 shapes, including their TIMBRE, COLOR and TRIG behaviour, see the [shape guide](SHAPES.md).
+## Quick Start
 
-## A few patch ideas
+1. Patch a sequencer or keyboard’s pitch output to **V/OCT** and **AUDIO OUT** to your mixer.
+2. Select `SHAP`, click the encoder, turn to a shape and click again to return. The shape changes as you turn.
+3. Play a few notes. Turn TIMBRE and COLOR; try slow CV into either input once you find a useful region.
+4. Use **TRIG** for a pluck, percussion articulation or phase sync where that shape supports it. TRIG is not a universal sustain gate.
+5. Save a sound you want to keep: open `SAVE`, choose an `EM` or `PR` slot, then confirm `YES`.
 
-Try slow TIMBRE CV on INHR, an accent envelope into EBSM COLOR, or stepped COLOR changes on BASM for different decay and drive. On CURS, switch among its spectral modes and clock phase sync from an irregular trigger pattern. KSTR responds well to pitch sequences and macro movement for plucks that turn into resonant textures.
+For friendly, step-by-step instructions, continue to the [full user guide](USER_GUIDE.md).
 
-## Presets, randomisation and controls
+## Encoder quick guide
 
-There are 64 snapshots, shown as `PR01`–`PR64`. `RONE` keeps the current shape and randomises its macros; `RALL` chooses a selectable shape as well. TIMBRE and COLOR have a different musical role in every engine, and TRIG may strike a sound or sync its phase. The [user guide](USER_GUIDE.md) covers the encoder, snapshots, CV, TRIG and preferences.
+![Encoder gestures: turn to browse, click to enter or select, hold for a context-specific action](docs/images/encoder-gestures.svg)
 
-## Firmware and hardware
+| Gesture | Typical use |
+|---|---|
+| Turn | Browse a page, shape, slot or setting; change a value in an editor. |
+| Short click, under 800 ms | Enter a page, load/select, confirm or leave a value editor, depending on context. |
+| Hold, 800 ms or longer | Context action: randomise in `SHAP`, leave the preset browser, cancel a save before writing, or open a special preference action. |
 
-BRAIDFORGE 1.0.0 is the user-approved baseline and has been installed and played on the UBraids used during development. Other Braids-compatible hardware has not been verified; check [hardware compatibility](HARDWARE_COMPATIBILITY.md) and the [installation notes](INSTALLATION.md) before considering an update.
+A hold is **not** a universal back button. The [navigation diagram](docs/images/menu-navigation.svg) and [full guide](USER_GUIDE.md#encoder-and-navigation) show where each gesture goes.
 
-An audio firmware update (`.wav`) is planned to make trying BRAIDFORGE easier on compatible modules. It is **not available yet**. The update procedure, hardware compatibility and redistribution permissions still need to be checked; no WAV installation method is claimed as validated.
+## Presets
 
-## Build and more
+![An empty preset is EM01; a stored preset is PR01](docs/images/preset-labels.svg)
 
-- [Build the firmware](BUILD.md) · [Install and recover](INSTALLATION.md) · [Architecture](ARCHITECTURE.md)
-- [User guide](USER_GUIDE.md) · [Shape guide](SHAPES.md) · [Known issues](KNOWN_ISSUES.md)
-- [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
-- [Third-party notices and provenance](THIRD_PARTY_NOTICES.md) · [BRAIDFORGE 1.0.0 manifest](BRAIDFORGE_1_0_MANIFEST.json)
+There are 64 slots. `EM` means empty; `PR` means a saved preset. In `PRST`, turn to browse without changing the sound, then click a saved `PRnn` slot to load it immediately. Clicking an `EMnn` slot selects it and mutes the output until you choose a shape. To save, use `SAVE`, choose an empty or existing slot, then change `NO` to `YES` and click. Confirming over a `PRnn` replaces it.
+
+![Preset workflow: browse and load, or choose a destination and confirm a save](docs/images/preset-workflow.svg)
+
+Presets survive power cycles and are preserved by firmware updates. The firmware does not include personal presets. v1.0.1 makes slot labels clearer and the first save easier to follow; existing presets remain untouched during an update. See [Preset management](USER_GUIDE.md#presets-empty-slots-and-saved-sounds) for full examples, unsaved edits and storage messages.
+
+## Update by audio
+
+![Audio update connection: mono line output from the interface to the module FM input](docs/images/audio-connection.svg)
+
+On the tested Codex Modulex UBraids, a regular firmware update can be sent through **FM** using the matching update WAV; an STM32 programmer is not needed. Use a clean 48 kHz mono playback path, set FINE to noon and the FM attenuverter fully positive, power on while holding the encoder, wait for `RDY`, then play the complete file once from the beginning. Do not process, resample, normalise or interrupt the WAV.
+
+![The updater waits at RDY, then its received-page count advances](docs/images/audio-update-display.svg)
+
+The v1.0.0 update was physically successful on the development module. The v1.0.1 candidate has passed offline receiver validation; it has **not** yet been physically tested. Read the complete [audio update and recovery instructions](INSTALLATION.md) before updating. Other compatible-looking clones are not automatically verified.
+
+## Compatibility
+
+The approved v1.0 reference was played on a µBraids/UBraids using an STM32F103CBT6. The v1.0.0 audio update also succeeded on the Codex Modulex UBraids used during development. Board wiring, bootloader and protected storage matter, so those results do not certify every Braids-format module. Check [hardware compatibility](HARDWARE_COMPATIBILITY.md) first.
+
+## Guides and project details
+
+- [Complete user guide](USER_GUIDE.md)
+- [All shapes and control mappings](SHAPES.md)
+- [Installation and recovery](INSTALLATION.md)
+- [Build notes](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md)
+- [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [v1.0.1 candidate manifest](BRAIDFORGE_1_0_1_MANIFEST.json)
 
 ## Credits
 
-BRAIDFORGE is my project, built on Mutable Instruments’ Braids firmware and the work of the modular-synth community. I’m grateful to my friend for lending me the Codex Modulex UBraids used during development.
-
-Credits, source history and known resource provenance are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). BRAIDFORGE is an independent project, not an official Mutable Instruments or Codex Modulex product.
-
-## Media
-
-- **Banner:** the BRAIDFORGE artwork shown above is stored at `assets/braidforge-banner.png`.
-- **Module photographs:** space reserved for photos of the finished instrument.
-- **Sound demos:** space reserved for recordings with documented provenance.
+BRAIDFORGE is Dan Böhler’s independent project, built on Mutable Instruments’ Braids firmware and the work of the Eurorack community. Thanks to the friend who lent the Codex Modulex UBraids used during development. Engine inspirations and upstream licenses are described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). BRAIDFORGE is not an official Mutable Instruments or Codex Modulex product.

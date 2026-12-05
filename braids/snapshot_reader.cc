@@ -34,7 +34,17 @@ OpenResult Reader::OpenMemory(const uint8_t* bank_a, const uint8_t* bank_b,
       bank_a, page_size, &generation_a, 0) == snapshot_codec::kOk;
   bool valid_b = snapshot_codec::ValidatePage(
       bank_b, page_size, &generation_b, 0) == snapshot_codec::kOk;
-  if (!valid_a && !valid_b) return kOpenNoValidBank;
+  if (!valid_a && !valid_b) {
+    // Two fully erased banks represent 64 empty slots. Do not repair or
+    // initialize flash on boot, and never disguise damaged data as empty.
+    if (!bank_a || !bank_b || page_size != snapshot_codec::kFlashPageSize)
+      return kOpenNoValidBank;
+    for (uint16_t i = 0; i < page_size; ++i) {
+      if (bank_a[i] != 0xff || bank_b[i] != 0xff) return kOpenNoValidBank;
+    }
+    selected_page_ = bank_a;
+    return kOpenReady;  // kNoBank: virtual, erased storage until explicit SAVE.
+  }
 
   if (valid_a && valid_b) {
     uint32_t distance = generation_a - generation_b;
@@ -70,6 +80,7 @@ SlotResult Reader::ReadSlot(uint8_t slot,
     return kSlotInvalidArgument;
   }
   if (selected_page_ == 0) return kSlotNoBank;
+  if (selected_bank_ == kNoBank) return kSlotEmpty;
   const uint8_t* record = selected_page_ + snapshot_codec::kPayloadOffset +
                           static_cast<uint16_t>(slot) * snapshot_codec::kRecordSize;
   snapshot_codec::Result result = snapshot_codec::DecodeRecord(

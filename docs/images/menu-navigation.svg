@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+  <title id="title">BRAIDFORGE menu navigation</title>
+  <desc id="desc">The main carousel opens the preset browser, shape selection, save destination or preferences. Preset browser exits by holding; shape selection exits by clicking and opens randomisation by holding.</desc>
+  <rect width="1000" height="390" rx="18" fill="#101112"/>
+  <g fill="#181a1b" stroke="#f2eee7" stroke-width="2">
+    <rect x="390" y="14" width="220" height="82" rx="12"/><rect x="55" y="148" width="190" height="92" rx="12"/>
+    <rect x="285" y="148" width="190" height="92" rx="12"/><rect x="525" y="148" width="190" height="92" rx="12"/><rect x="755" y="148" width="190" height="92" rx="12"/>
+    <rect x="285" y="292" width="190" height="80" rx="12"/>
+  </g>
+  <g fill="#f2eee7" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" font-weight="700">
+    <text x="500" y="48" font-size="23">MAIN CAROUSEL</text><text x="500" y="77" font-size="13" fill="#bdb9b2" font-weight="400">turn to choose · click to enter</text><text x="150" y="185" font-size="24">PRST</text>
+    <text x="380" y="185" font-size="24">SHAP</text><text x="620" y="185" font-size="24">SAVE</text><text x="850" y="185" font-size="24">PREF</text>
+    <text x="380" y="324" font-size="21">RONE / RALL</text><text x="380" y="352" font-size="12" fill="#bdb9b2" font-weight="400">click: result · hold: back to SHAP</text>
+  </g>
+  <g fill="#bdb9b2" font-family="Arial,Helvetica,sans-serif" font-size="14" text-anchor="middle">
+    <text x="150" y="216">click: browse</text><text x="150" y="234">hold: exit</text>
+    <text x="380" y="216">click: exit</text><text x="380" y="234">hold: randomise</text>
+    <text x="620" y="216">click: choose / confirm</text><text x="850" y="216">click: preferences</text>
+  </g>
+  <g fill="none" stroke="#d5a545" stroke-width="3">
+    <path d="M500 96v20H150v20M500 96v40M500 96v20h120v20M500 96v20h350v20"/>
+    <path d="M380 240v42"/>
+  </g>
+  <g fill="#d5a545"><path d="m144 136 12 0-6 10z"/><path d="m494 136 12 0-6 10z"/><path d="m614 136 12 0-6 10z"/><path d="m844 136 12 0-6 10z"/><path d="m374 280 12 0-6 10z"/></g>
+</svg>

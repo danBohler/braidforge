@@ -33,7 +33,7 @@ The encoder UI is described in [USER_GUIDE.md](USER_GUIDE.md). Keep storage layo
 
 ## Validation tools
 
-- `tools/braids-arm/build_braidforge_1_0.sh` performs a clean ARM link, BIN extraction, ABI check and exact BIN hash gate.
+- `tools/braids-arm/build_braidforge_1_0_1.sh` performs a clean ARM link, BIN extraction, ABI check and exact BIN hash gate.
 - `tools/braids-arm/verify_abi.py` checks the EBSM class/member layout expected by the shared runtime.
 - Historical model-specific validators and tests remain under `tools/braids-arm/prototypes/`; names containing `prototypes` do not imply that every file is disposable. Some headers and engines in that tree are linked by the product build.
 

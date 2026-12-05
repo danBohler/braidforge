@@ -2,6 +2,9 @@
 
 ## Confirmed
 
+- **v1.0.1 candidate:** empty-slot and first-save behaviour pass host tests, and its audio update passes offline decoding. Physical installation/save testing remains pending. Audio updating v1.0.0 succeeded on the development Codex Modulex UBraids, not on every clone.
+- **Preset cleanup:** there is no UI clear-all operation. Optional cleanup touches only preset pages 125/127 after a separate backup and authorisation; see [INSTALLATION.md](INSTALLATION.md).
+
 - **Global preference persistence:** the global settings save path is unavailable in this build. Existing settings can be read; do not assume that changing a preference writes it permanently. Snapshot save is a separate UI/storage operation.
 - **CURS mode persistence:** Walsh/Fourier/Daubechies mode is runtime state and is not stored in the snapshot record. Re-select the desired mode after restarting or loading a snapshot.
 - **Shape-specific controls:** TIMBRE, COLOR, CV and TRIG do not have one universal meaning. Consult [SHAPES.md](SHAPES.md).

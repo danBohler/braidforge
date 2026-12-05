@@ -1,6 +1,8 @@
 # BRAIDFORGE — Shape guide
 
-This guide covers the **31 shapes available in the selector in BRAIDFORGE 1.0.0**. It does not list reserved, hidden, retired or internal firmware slots. The shape IDs shown here are the stable IDs of the selectable algorithms.
+This guide covers the **31 shapes available in the selector in BRAIDFORGE v1.0.0 and the v1.0.1 candidate**. It does not list reserved, hidden, retired or internal firmware slots. The shape IDs shown here are the stable IDs of the selectable algorithms.
+
+Choose `SHAP` on the main pages, click, and turn the encoder to try these voices. TIMBRE and COLOR are invitations to explore: start near the middle, listen, and add CV when you find a useful region. The [user guide](USER_GUIDE.md) covers navigation and saving your discoveries.
 
 ## Names on the display
 
