@@ -6,7 +6,7 @@ Choose `SHAP` on the main pages, click, and turn the encoder to try these voices
 
 ## Names on the display
 
-The “Algorithm name” column uses readable names for the sound. “Display label” records what the four-character UI prints. Braids’ original display uses a custom character set: `\xNN` is an escaped byte that renders as a waveform glyph, not the literal characters `\xNN`. New BRAIDFORGE engines use the short labels shown below. The descriptive names are not additional selectable shapes.
+The “Algorithm name” column uses readable names for the sound. Braids’ original display uses custom waveform glyphs that GitHub cannot render as ordinary text, so this guide describes those glyphs instead of showing raw byte escapes. New BRAIDFORGE engines use the short labels shown below. The descriptive names are not additional selectable shapes.
 
 TIMBRE and COLOR are macro controls whose jobs vary by shape. CV follows the corresponding macro input. TRIG is an event: depending on the engine it may articulate a note or reset phase. It is not a universal sustained gate.
 
@@ -15,30 +15,30 @@ TIMBRE and COLOR are macro controls whose jobs vary by shape. CV follows the cor
 | ID | Algorithm name | Display label | Synthesis and character | TIMBRE | COLOR | TRIG |
 |---:|---|---|---|---|---|---|
 | 0 | CSAW | `CSAW` | Analogue-style saw with a pulse-derived component. | Main waveform parameter. | Auxiliary waveform and pulse-oscillator pitch offset. | Oscillator sync. |
-| 1 | MORPH | `^\x88\x8D_` | Morphing analogue-wave stages with filter and overdrive. | Selects the waveform stages. | Low-pass cutoff and progressively blended overdrive. | Oscillator sync. |
-| 2 | SAW_SQUARE | `\x88\x8A\x8C\x8D` | Variable saw blended with square. | Main waveform/pulse-width parameter. | Saw-to-square balance. | Oscillator sync. |
+| 1 | MORPH | `^ + waveform glyphs + _` | Morphing analogue-wave stages with filter and overdrive. | Selects the waveform stages. | Low-pass cutoff and progressively blended overdrive. | Oscillator sync. |
+| 2 | SAW_SQUARE | `Saw-to-square glyph sequence` | Variable saw blended with square. | Main waveform/pulse-width parameter. | Saw-to-square balance. | Oscillator sync. |
 | 3 | FOLD | `FOLD` | Sine/triangle voice with wavefolding. | Fold amount. | Sine-to-triangle balance. | Oscillator sync. |
 
 ## Sub oscillators and sync
 
 | ID | Algorithm name | Display label | Synthesis and character | TIMBRE | COLOR | TRIG |
 |---:|---|---|---|---|---|---|
-| 5 | SQUARE_SUB | `SUB\x8C` | Square oscillator with a sub oscillator. | Pulse width. | Sub level and octave; midpoint minimises the sub blend. | Oscillator sync. |
-| 6 | SAW_SUB | `SUB\x88` | Variable saw with a sub oscillator. | Variable-saw shape. | Sub level and octave; midpoint minimises the sub blend. | Oscillator sync. |
-| 7 | SQUARE_SYNC | `SYN\x8C` | Hard-synced square oscillator pair. | Sync-oscillator pitch offset. | Main/sync balance. | Resets/synchronises oscillator phase. |
-| 8 | SAW_SYNC | `SYN\x88` | Hard-synced saw oscillator pair. | Sync-oscillator pitch offset. | Main/sync balance. | Resets/synchronises oscillator phase. |
+| 5 | SQUARE_SUB | `SUB + square glyph` | Square oscillator with a sub oscillator. | Pulse width. | Sub level and octave; midpoint minimises the sub blend. | Oscillator sync. |
+| 6 | SAW_SUB | `SUB + saw glyph` | Variable saw with a sub oscillator. | Variable-saw shape. | Sub level and octave; midpoint minimises the sub blend. | Oscillator sync. |
+| 7 | SQUARE_SYNC | `SYN + square glyph` | Hard-synced square oscillator pair. | Sync-oscillator pitch offset. | Main/sync balance. | Resets/synchronises oscillator phase. |
+| 8 | SAW_SYNC | `SYN + saw glyph` | Hard-synced saw oscillator pair. | Sync-oscillator pitch offset. | Main/sync balance. | Resets/synchronises oscillator phase. |
 
 ## Multiple oscillators
 
 | ID | Algorithm name | Display label | Synthesis and character | TIMBRE | COLOR | TRIG |
 |---:|---|---|---|---|---|---|
-| 9 | TRIPLE_SAW | `\x88\x88x3` | Three saw oscillators for broad intervals and dense tones. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
-| 10 | TRIPLE_SQUARE | `\x8C_x3` | Three square oscillators with interval movement. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
-| 11 | TRIPLE_TRIANGLE | `/\\x3` | Three triangle oscillators with a softer, blended edge. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
+| 9 | TRIPLE_SAW | `Saw glyph ×3` | Three saw oscillators for broad intervals and dense tones. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
+| 10 | TRIPLE_SQUARE | `Square glyph ×3` | Three square oscillators with interval movement. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
+| 11 | TRIPLE_TRIANGLE | `Triangle glyph ×3` | Three triangle oscillators with a softer, blended edge. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
 | 12 | TRIPLE_SINE | `SIx3` | Three sine oscillators for clear interval combinations. | First interval-table coordinate. | Second interval-table coordinate. | Oscillator sync. |
 | 13 | TRIPLE_RING_MOD | `RING` | Three sine phases combined through ring modulation. | First modulator pitch offset. | Second modulator pitch offset. | Oscillator sync. |
-| 14 | SAW_SWARM | `\x88\x89\x88\x89` | Detuned saw swarm with high-pass filtering. | Oscillator spread and detune. | High-pass spectral shaping. | Oscillator sync. |
-| 15 | SAW_COMB | `\x88\x88\x8E\x8E` | Saw processed through the comb path. | Comb pitch shift. | Bipolar comb resonance. | Oscillator sync. |
+| 14 | SAW_SWARM | `Alternating saw glyphs` | Detuned saw swarm with high-pass filtering. | Oscillator spread and detune. | High-pass spectral shaping. | Oscillator sync. |
+| 15 | SAW_COMB | `Saw/comb glyph sequence` | Saw processed through the comb path. | Comb pitch shift. | Bipolar comb resonance. | Oscillator sync. |
 
 ## Resonant, additive and FM
 
