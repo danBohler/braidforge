@@ -4,7 +4,7 @@
 
 **Alternative oscillator firmware for the Braids format. Made for weight, motion and a little controlled damage.**
 
-I’m **Dan Böhler**, and BRAIDFORGE grew out of time spent making music with one of my favourite Eurorack oscillators. I developed it for a friend’s **Codex Modulex UBraids**. My music is rooted mainly in techno and hard techno, especially the industrial side, with room for experimentation. I wanted this small, direct instrument to reach further into the bass, percussion and strange metallic sounds I use. Some of its voices can also work well for EBM and other styles.
+I’m **Dan Böhler**, and BRAIDFORGE grew out of time spent making music with one of my favourite Eurorack oscillators. I developed it for a friend’s **Codex Modulex UBraids**. My music is rooted mainly in techno and hard techno, especially the industrial side, with room for experimentation. I wanted this small, direct instrument to reach further into the bass, percussion and strange metallic sounds I use. Its range can also work well across other styles.
 
 ## Why BRAIDFORGE
 
