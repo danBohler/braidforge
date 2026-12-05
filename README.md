@@ -1,6 +1,6 @@
 # BRAIDFORGE
 
-![BRAIDFORGE — alternative oscillator firmware by Dan Böhler](assets/braidforge-banner.png)
+![BRAIDFORGE — alternative oscillator firmware by Dan Böhler](assets/braidforge-social-preview.png)
 
 **Alternative oscillator firmware for the Braids format. Made for weight, motion and a little controlled damage.**
 
