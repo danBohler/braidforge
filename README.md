@@ -4,7 +4,7 @@
 
 **Alternative oscillator firmware for the Braids format. Made for weight, motion and a little controlled damage.**
 
-I’m **Dan Böhler**, and BRAIDFORGE grew out of time spent making music with one of my favourite Eurorack oscillators. I developed it for a friend’s **Codex Modulex UBraids**. I kept wishing that this small, direct instrument could reach further into the bass, percussion and strange metallic sounds I use in EBM, industrial, coldwave, synthwave and experimental music. So I started building those voices into it.
+I’m **Dan Böhler**, and BRAIDFORGE grew out of time spent making music with one of my favourite Eurorack oscillators. I developed it for a friend’s **Codex Modulex UBraids**. My music is rooted mainly in techno and hard techno, especially the industrial side, with room for experimentation. I wanted this small, direct instrument to reach further into the bass, percussion and strange metallic sounds I use. Some of its voices can also work well for EBM and other styles.
 
 ## Why BRAIDFORGE
 
@@ -27,7 +27,7 @@ The idea is to make an oscillator that feels at home in a working rack: quick to
 - **FMBS** — four-operator FM for bass, punchy hits and bright percussion.
 - **2XM** — two oscillators, PWM and detuning through a SEM-style filter, drive and folding.
 - **KSTR** — Karplus–Strong-based strings with filtered-noise excitation, dispersion and resonators.
-- **EBSM** — a three-root sampled bass voice aimed at synthwave, coldwave and industrial lines.
+- **EBSM** — a three-root sampled bass voice for weighty lines, from clean fundamentals to resonant, driven tones.
 - **BASM** — six-operator percussion, from tuned low hits to noisy snares and metal. It adapts Basimilus-style synthesis for this platform.
 - **CURS** — Walsh, Fourier and Daubechies spectral modes, drawing on Cursus-style synthesis.
 - **ZDRV** — the resonant phase-distortion voice gains a COLOR-controlled ring-modulated edge; minimum COLOR preserves its base sound.
