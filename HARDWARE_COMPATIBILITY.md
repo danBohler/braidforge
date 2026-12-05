@@ -6,7 +6,9 @@ The BRAIDFORGE 1.0 reference image has been installed and auditioned on a **µBr
 
 The user reported the approved motors operating correctly after the final ZDRV/BASM consolidation. This is an observed test on that unit; it is not a compatibility certification for every µBraids revision.
 
-The user also reports a successful v1.0.0 QPSK audio update through FM on the Codex Modulex UBraids, using the existing bootloader. The v1.0.1 candidate is compiled and validated offline only; it has not yet been installed or approved on hardware.
+The v1.0.0 QPSK audio update through FM was successful on the Codex Modulex UBraids used during development. The public [v1.0.0 updater WAV](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) is the same tested file. The v1.0.1 candidate is compiled and validated offline only; it has not yet been installed or approved on hardware.
+
+BRAIDFORGE's distributed firmware already contains the 31-shape catalogue listed in [SHAPES.md](SHAPES.md). Retired shapes were omitted when the firmware was built to fit its application flash region; users do not have to remove shapes manually. This does not make the image universally compatible: the bootloader, flash layout and board design must also match.
 
 ## Not verified
 

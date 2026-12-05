@@ -106,7 +106,9 @@ Presets survive power cycles and are preserved by firmware updates. The firmware
 
 ![Audio update connection: mono line output from the interface to the module FM input](docs/images/audio-connection.svg)
 
-On the tested Codex Modulex UBraids, a regular firmware update can be sent through **FM** using the matching update WAV; an STM32 programmer is not needed. Use a clean 48 kHz mono playback path, set FINE to noon and the FM attenuverter fully positive, power on while holding the encoder, wait for `RDY`, then play the complete file once from the beginning. Do not process, resample, normalise or interrupt the WAV.
+**Download the tested v1.0.0 updater:** [BRAIDFORGE-v1.0.0-audio-update.wav](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) (8.4 MB, SHA-256 `5f7ee55a45bd10d5e1f9549ed9b0a37b1c5581fe95bc9159259b537d4e87de24`). This is the actual audio file to play into **FM**; it is not the firmware BIN. The v1.0.1 updater is still awaiting physical validation and is not offered here.
+
+The v1.0.0 audio update was tested on a **Codex Modulex UBraids**. It is not confirmed to work on every Braids-format module. The BRAIDFORGE image already contains the selected 31-shape catalogue, with retired shapes omitted to fit; users do not need to remove shapes themselves. Before updating another unit, check its bootloader and hardware compatibility. Use a clean 48 kHz mono playback path, set FINE to noon and the FM attenuverter fully positive, power on while holding the encoder, wait for `RDY`, then play the complete file once from the beginning. Do not process, resample, normalise or interrupt the WAV.
 
 ![The updater waits at RDY, then its received-page count advances](docs/images/audio-update-display.svg)
 
