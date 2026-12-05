@@ -6,7 +6,9 @@ For a normal update on the verified compatible Codex Modulex UBraids, use the **
 
 **Advanced service only:** ST-LINK/SWD programming and recovery are separate procedures. They can erase application flash if used incorrectly. Follow the [advanced SWD section](#advanced-swd-installation-and-recovery) only with a verified image, a full backup and a board-specific plan.
 
-The tested v1.0.0 audio updater is [`downloads/BRAIDFORGE-v1.0.0-audio-update.wav`](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) (SHA-256 `5f7ee55a45bd10d5e1f9549ed9b0a37b1c5581fe95bc9159259b537d4e87de24`). It is mono PCM, 16-bit, 48 kHz, and 87.376 seconds. Play the original file as-is. The v1.0.1 candidate updater is not physically validated and is not the download provided here.
+The v1.0.1 candidate audio updater is [`downloads/BRAIDFORGE-v1.0.1-audio-update.wav`](downloads/BRAIDFORGE-v1.0.1-audio-update.wav) (SHA-256 `55bba6c7598da8bd51cb8d1858b1da38b322cc002adf493889eef8509b637d06`). It is mono PCM, 16-bit, 48 kHz, and 87.376 seconds. It passed offline receiver validation, but has not been physically tested; use it for the user's hardware test on the verified Codex Modulex UBraids and report any issue. Play the original file as-is.
+
+The [v1.0.0 audio updater](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) (SHA-256 `5f7ee55a45bd10d5e1f9549ed9b0a37b1c5581fe95bc9159259b537d4e87de24`) remains the physically tested fallback.
 
 This WAV was tested on the Codex Modulex UBraids only. BRAIDFORGE's 31-shape firmware image already omits the retired algorithms; an end user does not need to delete shapes before updating. Other Braids-format units may have different bootloaders, flash maps or hardware and are not confirmed compatible. Check [hardware compatibility](HARDWARE_COMPATIBILITY.md) before proceeding.
 

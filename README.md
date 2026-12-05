@@ -106,7 +106,9 @@ Presets survive power cycles and are preserved by firmware updates. The firmware
 
 ![Audio update connection: mono line output from the interface to the module FM input](docs/images/audio-connection.svg)
 
-**Download the tested v1.0.0 updater:** [BRAIDFORGE-v1.0.0-audio-update.wav](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) (8.4 MB, SHA-256 `5f7ee55a45bd10d5e1f9549ed9b0a37b1c5581fe95bc9159259b537d4e87de24`). This is the actual audio file to play into **FM**; it is not the firmware BIN. The v1.0.1 updater is still awaiting physical validation and is not offered here.
+**Test the v1.0.1 candidate:** [download BRAIDFORGE-v1.0.1-audio-update.wav](downloads/BRAIDFORGE-v1.0.1-audio-update.wav) (8.4 MB, SHA-256 `55bba6c7598da8bd51cb8d1858b1da38b322cc002adf493889eef8509b637d06`). It has passed offline receiver validation but has **not** been physically tested. Use it for a test on the verified Codex Modulex UBraids and report the result before treating it as a stable release.
+
+The [v1.0.0 updater](downloads/BRAIDFORGE-v1.0.0-audio-update.wav) (SHA-256 `5f7ee55a45bd10d5e1f9549ed9b0a37b1c5581fe95bc9159259b537d4e87de24`) is the physically tested fallback. These are audio data files to play into **FM**, not firmware BINs.
 
 The v1.0.0 audio update was tested on a **Codex Modulex UBraids**. It is not confirmed to work on every Braids-format module. The BRAIDFORGE image already contains the selected 31-shape catalogue, with retired shapes omitted to fit; users do not need to remove shapes themselves. Before updating another unit, check its bootloader and hardware compatibility. Use a clean 48 kHz mono playback path, set FINE to noon and the FM attenuverter fully positive, power on while holding the encoder, wait for `RDY`, then play the complete file once from the beginning. Do not process, resample, normalise or interrupt the WAV.
 
